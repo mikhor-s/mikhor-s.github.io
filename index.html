@@ -1,1 +1,1642 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翡翠綠｜AI 人才評估系統 v3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Arial','Microsoft JhengHei',sans-serif;background:#f0f7f0;color:#222;min-height:100vh}
+.header{background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;padding:20px 32px;text-align:center}
+.header h1{font-size:1.6rem;letter-spacing:1px;margin-bottom:4px}
+.header p{font-size:.85rem;opacity:.8}
+.progress-bar{background:#C8E6C9;height:6px;width:100%}
+.progress-fill{background:#2E7D32;height:100%;transition:width .4s}
+.stage-indicator{display:flex;justify-content:center;gap:6px;padding:14px;flex-wrap:wrap}
+.stage-dot{width:28px;height:28px;border-radius:50%;background:#C8E6C9;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:bold;color:#2E7D32;transition:all .3s}
+.stage-dot.active{background:#2E7D32;color:#fff;transform:scale(1.15)}
+.stage-dot.done{background:#81C784;color:#fff}
+.container{max-width:820px;margin:0 auto;padding:16px 20px 40px}
+.card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 3px 16px rgba(0,0,0,.09);margin-bottom:16px}
+.card-title{font-size:1.1rem;font-weight:bold;color:#1B5E20;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card-sub{font-size:.82rem;color:#666;margin-bottom:20px;line-height:1.6}
+.notice{background:#FFF8E1;border-left:4px solid #F9A825;padding:10px 14px;border-radius:8px;font-size:.82rem;color:#5D4037;margin-bottom:16px}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{padding:13px 16px;border-radius:10px;border:2px solid #E0E0E0;background:#fff;cursor:pointer;font-size:.9rem;text-align:left;transition:all .15s;line-height:1.5}
+.opt:hover{border-color:#81C784;background:#F1F8E9}
+.opt.selected{border-color:#2E7D32;background:#E8F5E9;font-weight:bold}
+.opt.correct-reveal{border-color:#2E7D32;background:#E8F5E9}
+.opt.wrong-reveal{border-color:#EF9A9A;background:#FFEBEE}
+.check-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:500px){.check-group{grid-template-columns:1fr}}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:8px;border:1.5px solid #E0E0E0;cursor:pointer;transition:all .15s;font-size:.85rem}
+.check-item:hover{border-color:#81C784;background:#F9FBF9}
+.check-item.checked{border-color:#2E7D32;background:#E8F5E9}
+.check-item input[type=checkbox]{accent-color:#2E7D32;width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.check-item .role-name{font-weight:bold;color:#1B5E20;font-size:.85rem}
+.check-item .role-sub{font-size:.75rem;color:#777;margin-top:2px}
+.section-label{font-size:.78rem;font-weight:bold;color:#777;text-transform:uppercase;letter-spacing:1px;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid #E0E0E0}
+.duration-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#F5F5F5;border-radius:8px;margin-top:4px;font-size:.8rem}
+.duration-row select{border:1px solid #C8E6C9;border-radius:6px;padding:3px 8px;font-size:.8rem;background:#fff;color:#222}
+.nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px}
+.btn{padding:11px 28px;border-radius:24px;border:none;font-size:.9rem;font-weight:bold;cursor:pointer;transition:all .15s}
+.btn-primary{background:#2E7D32;color:#fff}
+.btn-primary:hover{background:#1B5E20}
+.btn-secondary{background:#fff;color:#2E7D32;border:2px solid #2E7D32}
+.btn-secondary:hover{background:#F1F8E9}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.scale-row{display:flex;gap:6px;flex-wrap:wrap}
+.scale-btn{padding:8px 16px;border-radius:20px;border:2px solid #E0E0E0;background:#fff;cursor:pointer;font-size:.82rem;transition:all .15s}
+.scale-btn:hover{border-color:#81C784}
+.scale-btn.selected{background:#2E7D32;color:#fff;border-color:#2E7D32}
+.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.track-grid{grid-template-columns:1fr}}
+.track-card{padding:14px;border-radius:12px;border:2px solid #E0E0E0;cursor:pointer;transition:all .15s}
+.track-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.track-card.selected{border-width:3px}
+.track-card h4{font-size:.95rem;margin-bottom:4px}
+.track-card p{font-size:.78rem;color:#555;line-height:1.5}
+/* Result */
+.result-header{text-align:center;padding:20px;background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border-radius:12px;margin-bottom:20px}
+.result-header .level-num{font-size:3.5rem;font-weight:900;color:#1B5E20;line-height:1}
+.result-header .level-title{font-size:1.1rem;font-weight:bold;color:#2E7D32;margin:4px 0}
+.result-header .verify-ok{color:#2E7D32;font-size:.85rem}
+.result-header .verify-warn{color:#E65100;font-size:.85rem;background:#FFF3E0;padding:4px 10px;border-radius:8px}
+.curriculum-section{margin-bottom:16px}
+.curriculum-section h3{font-size:.95rem;font-weight:bold;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.course-list{display:flex;flex-direction:column;gap:6px}
+.course-item{padding:10px 14px;border-radius:8px;font-size:.85rem;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.course-item.mandatory{background:#E8F5E9;border-left:4px solid #2E7D32}
+.course-item.elective{background:#FFF3E0;border-left:4px solid #E65100}
+.course-item.general{background:#FFF3E0;border-left:4px solid #E65100}
+.course-item .c-code{font-size:.72rem;font-weight:bold;color:#777;white-space:nowrap;padding-top:2px}
+.course-item .c-body{flex:1}
+.course-item .c-name{font-weight:bold;color:#222}
+.course-item .c-kpi{font-size:.75rem;color:#555;margin-top:2px}
+.timeline-box{background:#1B5E20;color:#fff;border-radius:12px;padding:16px 20px;margin-top:16px;text-align:center}
+.timeline-box .timeline-num{font-size:2rem;font-weight:900}
+.timeline-box p{font-size:.82rem;opacity:.85;margin-top:4px}
+.warn-box{background:#FFF3E0;border:1px solid #FFB74D;border-radius:10px;padding:12px 16px;font-size:.82rem;color:#E65100;margin-top:10px}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:bold;margin-left:6px}
+.tag-必修{background:#C8E6C9;color:#1B5E20}
+.tag-選修{background:#FFE0B2;color:#BF360C}
+.tag-通識{background:#FFE0B2;color:#BF360C}
+.score-bar-wrap{background:#E0E0E0;border-radius:4px;height:8px;margin:8px 0}
+.score-bar{height:100%;border-radius:4px;transition:width .6s}
+.score-high{background:#2E7D32}
+.score-mid{background:#F9A825}
+.score-low{background:#E53935}
+.info-row{display:flex;justify-content:space-between;font-size:.8rem;color:#777;margin-bottom:2px}
+
+/* Quick mode */
+.quick-entry{background:linear-gradient(135deg,#F3E5F5,#EDE7F6);border:2px dashed #7B1FA2;border-radius:14px;padding:18px;margin-bottom:14px;cursor:pointer;transition:all .2s}
+.quick-entry:hover{background:linear-gradient(135deg,#EDE7F6,#E8EAF6);border-color:#4527A0}
+.quick-entry h3{color:#4527A0;font-size:.95rem;margin-bottom:4px}
+.quick-entry p{font-size:.8rem;color:#5E35B1;line-height:1.5}
+.quick-level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.quick-lv{padding:10px 4px;border-radius:10px;border:2px solid #E0E0E0;background:#fff;cursor:pointer;text-align:center;transition:all .15s}
+.quick-lv:hover{border-color:#7B1FA2;background:#F3E5F5}
+.quick-lv.selected{background:#7B1FA2;color:#fff;border-color:#4527A0}
+.quick-lv .ql-num{font-size:1.1rem;font-weight:900;line-height:1}
+.quick-lv .ql-name{font-size:.6rem;margin-top:2px;opacity:.8}
+
+/* Learning pack */
+.lpack-section{margin-bottom:8px;border:1px solid #E0E0E0;border-radius:10px;overflow:hidden}
+.lpack-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F5F5F5;cursor:pointer;user-select:none}
+.lpack-header:hover{background:#EEEEEE}
+.lpack-header .lh-code{font-size:.7rem;font-weight:bold;color:#777;margin-right:8px}
+.lpack-header .lh-name{font-size:.88rem;font-weight:bold;color:#222}
+.lpack-header .lh-tag{font-size:.68rem;padding:2px 7px;border-radius:8px;margin-left:6px}
+.lpack-body{display:none;padding:12px 14px;background:#fff;font-size:.83rem;line-height:1.65}
+.lpack-body.open{display:block}
+.lpack-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.lpack-icon{font-size:.9rem;flex-shrink:0;margin-top:1px}
+.lpack-label{font-weight:bold;color:#1B5E20;white-space:nowrap;margin-right:4px}
+.lpack-content{color:#444}
+
+/* PDF print styles */
+@media print {
+  .header p,.progress-bar,.stage-indicator,.nav,.btn,.map-scroll,.quick-entry,.map-section-title button{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #E0E0E0;page-break-inside:avoid}
+  .result-header{background:#E8F5E9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .level-detail-current,.level-detail-next{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .timeline-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lpack-body{display:block!important}
+  .lpack-header::after{content:none}
+  h1{font-size:1.2rem}
+  .container{padding:0}
+}
+
+/* ═══ CAREER MAP STYLES ═══ */
+.map-section{margin-bottom:20px}
+.map-section-title{font-size:1rem;font-weight:bold;color:#1B5E20;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.phase-label{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.72rem;font-weight:bold;margin-bottom:8px}
+.map-scroll{overflow-x:auto;padding-bottom:8px}
+.map-track{display:flex;align-items:flex-start;gap:0;min-width:max-content;padding:10px 4px}
+.map-phase{display:flex;flex-direction:column;align-items:center}
+.map-phase-label{font-size:.68rem;font-weight:bold;padding:3px 10px;border-radius:10px;margin-bottom:10px;white-space:nowrap}
+.map-nodes{display:flex;align-items:center;gap:0}
+.map-connector{width:20px;height:3px;background:#C8E6C9;flex-shrink:0;margin-top:-24px}
+.map-connector.active-path{background:#2E7D32}
+.map-node-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.map-node{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;border:3px solid #C8E6C9;background:#fff;color:#888;transition:all .2s;flex-shrink:0}
+.map-node:hover{transform:scale(1.1);border-color:#81C784}
+.map-node.past{background:#E8F5E9;border-color:#81C784;color:#2E7D32}
+.map-node.current{background:#2E7D32;border-color:#1B5E20;color:#fff;box-shadow:0 0 0 5px rgba(46,125,50,.2);animation:pulse-node 2s infinite}
+.map-node.target{background:#fff;border-color:#F9A825;border-style:dashed;color:#F9A825;border-width:3px}
+.map-node.future{background:#F5F5F5;border-color:#E0E0E0;color:#BDBDBD}
+@keyframes pulse-node{0%,100%{box-shadow:0 0 0 5px rgba(46,125,50,.2)}50%{box-shadow:0 0 0 10px rgba(46,125,50,.08)}}
+.map-node-label{font-size:.62rem;color:#777;text-align:center;white-space:nowrap;max-width:52px}
+.map-node-label.current{color:#2E7D32;font-weight:bold}
+.map-node-label.target{color:#F9A825;font-weight:bold}
+.map-marker{font-size:.65rem;font-weight:bold;padding:2px 5px;border-radius:6px;white-space:nowrap}
+.marker-here{background:#2E7D32;color:#fff}
+.marker-goal{background:#F9A825;color:#fff}
+
+/* Level detail panel */
+.level-detail{border-radius:14px;overflow:hidden;margin-top:16px}
+.level-detail-current{background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;padding:20px}
+.level-detail-next{background:linear-gradient(135deg,#F57F17,#F9A825);color:#fff;padding:20px}
+.level-detail h4{font-size:1rem;font-weight:bold;margin-bottom:8px;opacity:.9}
+.level-detail-lv{font-size:2.2rem;font-weight:900;line-height:1;margin-bottom:6px}
+.level-detail-title{font-size:1rem;font-weight:bold;margin-bottom:10px}
+.level-detail-desc{font-size:.85rem;line-height:1.7;opacity:.92;margin-bottom:10px}
+.level-detail-meta{display:flex;flex-direction:column;gap:6px}
+.level-meta-row{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;opacity:.9}
+.level-meta-icon{flex-shrink:0;font-size:.9rem}
+.unlock-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+@media(max-width:480px){.unlock-grid{grid-template-columns:1fr}}
+.unlock-pill{background:rgba(255,255,255,.2);padding:5px 10px;border-radius:8px;font-size:.78rem;display:flex;align-items:center;gap:5px}
+.unlock-pill.locked{opacity:.45;background:rgba(0,0,0,.12)}
+.unlock-pill.new{background:rgba(255,255,255,.35);font-weight:bold}
+
+/* Full map popup */
+.map-popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;overflow-y:auto;padding:20px}
+.map-popup.open{display:flex;align-items:flex-start;justify-content:center}
+.map-popup-inner{background:#fff;border-radius:20px;padding:24px;max-width:680px;width:100%;margin:auto;position:relative}
+.map-popup-close{position:absolute;top:14px;right:14px;background:#F5F5F5;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.full-level-card{border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.full-level-card:hover{transform:translateX(4px)}
+.full-level-card.phase-exec{background:#E8F5E9;border-color:#A5D6A7}
+.full-level-card.phase-mgmt{background:#FFF3E0;border-color:#FFCC80}
+.full-level-card.phase-lead{background:#FCE4EC;border-color:#F48FB1}
+.full-level-card.is-current{border-color:#2E7D32;border-width:3px;box-shadow:0 3px 12px rgba(46,125,50,.2)}
+.full-level-card.is-target{border-color:#F9A825;border-width:3px}
+.flc-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.flc-badge{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900;color:#fff;flex-shrink:0}
+.flc-title{font-size:.95rem;font-weight:bold;color:#1B5E20}
+.flc-subtitle{font-size:.78rem;color:#777}
+.flc-desc{font-size:.83rem;color:#444;line-height:1.65;margin-bottom:8px}
+.flc-roles{display:flex;flex-wrap:wrap;gap:5px}
+.flc-role{padding:2px 8px;border-radius:10px;font-size:.72rem;background:#E8F5E9;color:#2E7D32;font-weight:bold}
+.flc-role.new-role{background:#2E7D32;color:#fff}
+.phase-divider{text-align:center;margin:14px 0 10px;font-size:.75rem;font-weight:bold;color:#777;text-transform:uppercase;letter-spacing:1px}
+
+/* ── Column Career Map ── */
+.cmap-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.cmap-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:8px;min-width:680px}
+.cmap-col{}
+.cmap-col-header{border-radius:12px 12px 0 0;padding:10px 8px 8px;text-align:center;margin-bottom:0}
+.cmap-col-header .ch-icon{font-size:1.4rem;margin-bottom:2px}
+.cmap-col-header .ch-name{font-size:.78rem;font-weight:bold;line-height:1.2}
+.cmap-col-header .ch-sub{font-size:.65rem;opacity:.75;margin-top:1px}
+.cmap-col.inactive .cmap-col-header{background:#F0F0F0;color:#999}
+.cmap-arrow{text-align:center;font-size:.75rem;color:#ccc;height:16px;line-height:16px;margin:0}
+.cmap-col.active .cmap-arrow{color:#aaa}
+.cmap-node{border-radius:10px;padding:9px 10px 8px;cursor:pointer;transition:all .2s;position:relative;border:2px solid transparent}
+.cmap-node .cn-lv{font-size:.65rem;font-weight:bold;opacity:.7;margin-bottom:1px}
+.cmap-node .cn-role{font-size:.82rem;font-weight:bold;line-height:1.2;margin-bottom:2px}
+.cmap-node .cn-desc{font-size:.68rem;opacity:.75;line-height:1.3}
+.cmap-node .cn-badge{position:absolute;top:6px;right:7px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900;color:#fff}
+/* Inactive track */
+.cmap-col.inactive .cmap-node{background:#F5F5F5;border-color:#E0E0E0}
+.cmap-col.inactive .cmap-node .cn-role{color:#999}
+.cmap-col.inactive .cmap-node .cn-badge{background:#C0C0C0}
+/* Active track - past */
+.cmap-node.past{background:#E8F5E9;border-color:#A5D6A7}
+.cmap-node.past .cn-role{color:#388E3C}
+/* Active track - current */
+.cmap-node.cur{border-color:var(--tc);background:var(--tbg);animation:map-glow 2s ease-in-out infinite}
+.cmap-node.cur .cn-role{color:var(--tc);font-weight:900}
+/* Active track - lit path (future up to target) */
+.cmap-node.lit{border-color:var(--tc);background:#fff;box-shadow:0 0 10px rgba(0,0,0,.08)}
+.cmap-node.lit .cn-role{color:var(--tc)}
+/* Active track - dim future */
+.cmap-node.dim{background:#fafafa;border-color:#E8E8E8}
+.cmap-node.dim .cn-role{color:#bbb}
+.cmap-node.dim .cn-badge{background:#D0D0D0}
+@keyframes map-glow{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.05)}50%{box-shadow:0 0 16px 4px var(--tglow)}}
+/* You-are-here marker */
+.cmap-here{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#1B5E20;color:#fff;font-size:.6rem;font-weight:bold;padding:2px 7px;border-radius:8px;white-space:nowrap;z-index:2}
+.cmap-here::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:3px solid transparent;border-top-color:#1B5E20}
+/* Target marker */
+.cmap-target{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#E65100;color:#fff;font-size:.6rem;font-weight:bold;padding:2px 7px;border-radius:8px;white-space:nowrap;z-index:2}
+.cmap-target::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:3px solid transparent;border-top-color:#E65100}
+/* Management row */
+.cmap-mgmt{display:flex;gap:6px;margin-top:10px;padding:14px;background:linear-gradient(135deg,#FFF8E1,#FFFDE7);border-radius:12px;border:1.5px dashed #F9A825;position:relative}
+.cmap-mgmt-label{position:absolute;top:-10px;left:14px;background:#F9A825;color:#fff;font-size:.65rem;font-weight:bold;padding:2px 10px;border-radius:8px}
+.cmap-mgmt-node{flex:1;background:#fff;border-radius:8px;padding:8px 6px;text-align:center;border:2px solid transparent;transition:all .2s;cursor:pointer;position:relative}
+.cmap-mgmt-node .mn-lv{font-size:.65rem;color:#E65100;font-weight:bold}
+.cmap-mgmt-node .mn-role{font-size:.78rem;font-weight:bold;color:#555;margin:2px 0}
+.cmap-mgmt-node .mn-cond{font-size:.65rem;color:#F9A825;background:#FFF8E1;border-radius:6px;padding:1px 6px;display:inline-block;margin-top:2px}
+.cmap-mgmt-node.past-m{background:#E8F5E9;border-color:#A5D6A7}.cmap-mgmt-node.past-m .mn-role{color:#2E7D32}
+.cmap-mgmt-node.cur-m{background:#FFF3E0;border-color:#E65100;animation:map-glow2 2s ease-in-out infinite}.cmap-mgmt-node.cur-m .mn-role{color:#E65100;font-weight:900}
+.cmap-mgmt-node.lit-m{border-color:#E65100;background:#fff;box-shadow:0 0 10px rgba(230,81,0,.15)}.cmap-mgmt-node.lit-m .mn-role{color:#E65100}
+@keyframes map-glow2{0%,100%{box-shadow:0 0 0 0 rgba(230,81,0,.1)}50%{box-shadow:0 0 14px 3px rgba(230,81,0,.25)}}
+@media(max-width:600px){.cmap-grid{min-width:620px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🍃 翡翠綠鮮果店 AI 人才評估系統</h1>
+  <p>6個階段 · 防造假設計 · 職涯地圖 · 個人化課程規劃</p>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="stage-indicator" id="stageIndicator"></div>
+<div class="container" id="app"></div>
+
+<!-- Full Career Map Popup -->
+<div class="map-popup" id="mapPopup">
+  <div class="map-popup-inner">
+    <button class="map-popup-close" onclick="document.getElementById('mapPopup').classList.remove('open')">✕</button>
+    <div style="font-size:1.1rem;font-weight:bold;color:#1B5E20;margin-bottom:4px">🗺️ 完整職涯地圖</div>
+    <div style="font-size:.82rem;color:#666;margin-bottom:16px">翡翠綠 Level 1–13 全境界說明</div>
+    <div id="fullMapContent"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════
+const STAGES = ['基本資料','職務確認','情境驗證','興趣探索','目標設定','評估報告'];
+
+const TRACKS = {
+  '門市陳列+加工': {
+    icon:'🍊', color:'#2E7D32', bg:'#E8F5E9',
+    desc:'商品陳列、水果加工、品質驗收、存貨管理',
+    general:['店內引導科','線上引導科/社群'],
+    basic:[
+      {name:'門市商品陳列科',desc:'商品擺放、補貨、動線安排'},
+      {name:'現吃果盤科',desc:'現場果盤製作與銷售'},
+      {name:'存貨管理科',desc:'庫存記錄、盤點'},
+    ],
+    advanced:[
+      {name:'品質驗收科',desc:'進貨品質把關、損耗記錄'},
+      {name:'加工服務科',desc:'現切加工、客製化服務'},
+    ]
+  },
+  '行政/財務': {
+    icon:'📋', color:'#E65100', bg:'#FFF3E0',
+    desc:'財務帳務、採購記錄、行政管理、薪資',
+    general:['店內引導科','線上引導科/社群'],
+    basic:[
+      {name:'會計與財務報表科',desc:'日報表、月報表製作'},
+      {name:'商品記錄科',desc:'商品建檔、資料維護'},
+      {name:'帳務電子科',desc:'系統帳務輸入管理'},
+      {name:'採購單據科',desc:'採購文件處理追蹤'},
+      {name:'帳單審核科',desc:'水電費用審核付款'},
+    ],
+    advanced:[
+      {name:'薪資科',desc:'薪資計算、發放作業'},
+      {name:'消耗品科',desc:'耗材採購與庫存控管'},
+      {name:'包裝材料科',desc:'包材採購與供應'},
+      {name:'工作場所建立',desc:'工作環境維護優化'},
+      {name:'資訊溝通科',desc:'資訊設備、溝通系統'},
+      {name:'書面溝通科',desc:'內外部書面溝通流程'},
+      {name:'出納科',desc:'現金出納作業'},
+      {name:'現金管理科',desc:'現金安全保管管理'},
+      {name:'財務計畫科',desc:'資金分配與財務規劃'},
+    ]
+  },
+  '收銀銷售': {
+    icon:'🛒', color:'#E65100', bg:'#FFF3E0',
+    desc:'現場銷售、收銀、試吃、客戶服務',
+    general:['店內引導科','線上引導科/社群'],
+    basic:[
+      {name:'試吃科',desc:'試吃活動執行與推廣'},
+      {name:'銷售科',desc:'現場銷售、產品推薦'},
+      {name:'現吃果盤科',desc:'果盤銷售與現場服務'},
+      {name:'櫃檯包裝科',desc:'結帳包裝、標示'},
+    ],
+    advanced:[
+      {name:'客戶處理科',desc:'客訴處理、客戶關係'},
+      {name:'退換貨科',desc:'退換貨流程執行'},
+    ]
+  },
+  '網絡': {
+    icon:'📱', color:'#AD1457', bg:'#FCE4EC',
+    desc:'社群行銷、線上訂單、宣傳、會員管理',
+    general:['店內引導科','線上引導科/社群'],
+    basic:[
+      {name:'線上銷售科/官網社群',desc:'網路銷售平台維護'},
+      {name:'訂單科',desc:'線上訂單處理與確認'},
+      {name:'型錄科',desc:'產品型錄設計製作'},
+      {name:'線上宣傳科/官網優化',desc:'官網內容與SEO優化'},
+    ],
+    advanced:[
+      {name:'宣傳品科',desc:'宣傳品設計製作'},
+      {name:'宣傳材料科/內容行銷',desc:'影像、文案、內容創作'},
+      {name:'客服科',desc:'線上客服、問題回覆'},
+      {name:'客戶資料庫科/會員系統',desc:'CRM會員數據管理'},
+      {name:'行銷企劃科',desc:'行銷活動規劃執行'},
+      {name:'媒體廣告科',desc:'廣告投放與效益分析'},
+    ]
+  },
+  '包裝': {
+    icon:'📦', color:'#6A1B9A', bg:'#F3E5F5',
+    desc:'商品包裝、宅配出貨、物流配送管理',
+    general:['店內引導科','線上引導科/社群'],
+    basic:[
+      {name:'打包科',desc:'訂單包裝、品質確認'},
+      {name:'蔬菜包裝科',desc:'蔬果包裝標準作業'},
+      {name:'宅配包裝科',desc:'宅配防護包裝'},
+    ],
+    advanced:[
+      {name:'交貨科/黑貓自取',desc:'交貨作業與貨運協調'},
+      {name:'採購配送課/司機',desc:'採購配送路線安排'},
+      {name:'當日外送科',desc:'當日外送作業管理'},
+      {name:'發貨安排科/黑貓Lalamove',desc:'多平台發貨排程'},
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// LEVEL DESCRIPTIONS — 境界描述
+// ═══════════════════════════════════════════════════
+const LEVEL_DESC = {
+  1:{
+    title:'新人', phase:'執行期', phaseColor:'#2E7D32',
+    emoji:'🌱',
+    story:'你剛到翡翠綠，每件事都還在摸索。這很正常——沒有人一開始就什麼都會。現在你只需要做到一件事：跟著學、認真問、把每個流程搞清楚。主管會帶你，你的責任就是吸收。',
+    daily:'跟著前輩做，多看多問，把基本流程弄熟',
+    reqs:['認識店內環境與工作區域','認識基本商品與水果種類（台農、愛文、玉女…）','理解基本工作流程（收貨、陳列、結帳）','能在他人帶領下完成基礎作業'],
+    crossDept: null,
+    milestone:'出勤穩定、主管評估合格、通過通識必修 G01–G06'
+  },
+  2:{
+    title:'正式新人', phase:'執行期', phaseColor:'#2E7D32',
+    emoji:'🌿',
+    story:'你走出了「什麼都不知道」的階段。現在你可以獨立完成收銀、包裝、補貨這些日常工作，不需要別人一直盯著。你也開始知道「哪裡不對」——碰到異常會報告，不是假裝沒看見。',
+    daily:'獨立執行基本日常作業，碰到異常主動回報',
+    reqs:['可獨立完成基本作業（不需要全程陪同）','可依標準完成收銀、包裝、補貨、整理等日常工作','能辨識基本錯誤與異常','能依主管安排完成指定任務','對自身部門基本流程已有理解'],
+    crossDept: null,
+    milestone:'連續30天零重大疏失，至少1項職務通過考核'
+  },
+  3:{
+    title:'資深職員', phase:'執行期', phaseColor:'#2E7D32',
+    emoji:'🍀',
+    story:'你不只是「能做」，而是「做得好」。你可以主導完成一整件事——獨立負責一個區域的陳列、一次禮盒分配。你具備判斷水果好壞的眼力，遇到問題不等別人告訴你，自己先想辦法。',
+    daily:'主導單一任務、主動發現問題、品質判斷',
+    reqs:['可獨立完成完整工作流程','具備品質判斷能力（水果好壞、耐放程度）','可主導單一任務執行（如：禮盒分配、區域陳列）','能主動發現問題並處理','開始具備基礎經驗判斷能力'],
+    crossDept: null,
+    milestone:'獨立完成2項以上職務，提出至少1項主動改善紀錄'
+  },
+  4:{
+    title:'專業職員', phase:'執行期', phaseColor:'#2E7D32',
+    emoji:'🌳',
+    story:'你已經是本部門的熟手。但Level 4最關鍵的是：你要走出去。你需要在另一個部門也做到Level 3的程度——可以在那個部門獨立主導任務，而不是「來幫忙補個缺」。你的價值開始不只在一個地方。',
+    daily:'本部門能力成熟，開始跨部門支援，優化工作效率',
+    reqs:['本部門能力達 Level 3 且穩定輸出','能優化自身工作效率與品質','可支援其他部門作業'],
+    crossDept:'⭐ 升級關鍵：至少1個其他部門達 Level 3（可在那個部門主導單一任務）',
+    milestone:'跨部門支援紀錄，提出至少1項效率改善提案'
+  },
+  5:{
+    title:'儲備副主管', phase:'執行期', phaseColor:'#2E7D32',
+    emoji:'🌟',
+    story:'你開始帶人了。你可以指導Level 1–2的新人、分配工作、追蹤進度，在主管不在時讓區域繼續正常運作。你橫跨了2個以上的部門，是真正可以靈活調度的人。這是執行者和管理者之間的分水嶺。',
+    daily:'帶新人、分配工作、協助主管現場管、維持區域穩定',
+    reqs:['可指導新人（Level 1–2）','可分配工作並追蹤進度','可協助主管進行現場管','可維持區域穩定運作'],
+    crossDept:'⭐ 升級關鍵：至少2個部門達 Level 3',
+    milestone:'成功獨立帶班，新人通過考核，跨部門支援成功紀錄'
+  },
+  6:{
+    title:'部門主管', phase:'管理期', phaseColor:'#E65100',
+    emoji:'🎯',
+    story:'你正式是主管了。你負責一個部門的成果，管理2–5人，制定工作優先順序，解決部門內問題。更重要的是：你需要在另一個部門也達到Level 6——代表你能和其他主管對等討論、真正協調，不是一頭霧水地開會。老闆開始可以放心讓你的部門自己跑。',
+    daily:'管理部門人力任務、制定優先順序、解決部門問題、跨部門協調',
+    reqs:['已完成儲備副主管階段','可管理部門人力與任務','可制定工作優先順序','可解決部門內問題','可穩定維持部門運作'],
+    crossDept:'⭐ 升級關鍵：至少1個其他部門達 Level 6（可與該部門主管對等溝通協調）',
+    milestone:'部門KPI連續達標，制定完整SOP，跨部門協調成功'
+  },
+  7:{
+    title:'資深部門主管', phase:'管理期', phaseColor:'#E65100',
+    emoji:'🔑',
+    story:'你不只管好部門，你讓部門越來越好。你優化流程、建立制度、培養下面的副主管，讓部門在沒有你盯著的時候也能正常運作。你在跨部門決策中開始有聲音——不只是接指令執行。',
+    daily:'優化部門流程、培養副主管（Level 5）、參與跨部門決策',
+    reqs:['可優化部門流程與制度','可培養副主管（Level 5）','可參與跨部門決策','可提升部門整體效率與品質'],
+    crossDept:'⭐ 升級關鍵：至少2個部門達 Level 4–5',
+    milestone:'制度優化成效量化，培育出1名Level 5成員，跨部門項目參與'
+  },
+  8:{
+    title:'儲備功能長', phase:'管理期', phaseColor:'#E65100',
+    emoji:'🏆',
+    story:'你的視角開始轉變——不再只是「管好一個部門」，而是開始看整個功能板塊。你接觸跨部門管理，參與策略討論，承擔跨部門任務。這個階段有明確的儲備期（3–6個月），需要用具體成果來證明你已經準備好了。',
+    daily:'接觸跨部門管理、參與策略討論、承接跨部門任務',
+    reqs:['開始接觸跨部門管理','參與策略討論','承接跨部門任務','完成1項跨部門任務','能獨立處理跨部門問題','無重大決策失誤'],
+    crossDept:'⭐ 升級關鍵：至少2個部門達 Level 6，完成3–6個月儲備期',
+    milestone:'跨部門任務完成，儲備期驗證通過，零重大決策失誤'
+  },
+  9:{
+    title:'功能長', phase:'管理期', phaseColor:'#E65100',
+    emoji:'👑',
+    story:'你負責一整個功能體系。你的頭銜可能是行政長、營銷策略長或培訓長。你制定策略、對成果負責、建立制度，培養下一層的主管。老闆原本親自在做的那部分思考，現在是你的工作。',
+    daily:'制定策略、建立制度、對成果負責、培養下一層主管',
+    reqs:['制定和優化策略','對功能體系成果負責','能建立並推動制度','能培養下一層主管與接班人'],
+    crossDept:'⭐ 升級關鍵：至少2個部門達 Level 6，來自 Level 8 儲備期完成',
+    milestone:'策略執行有成果，已培育出下一層主管，制度落地可量化'
+  },
+  10:{
+    title:'儲備營運長', phase:'管理期', phaseColor:'#E65100',
+    emoji:'🌐',
+    story:'你開始用「整家店」的眼光看問題。你能看到各部門之間的連動和卡點，協助店長進行整體管理，能調度資源，參與營運決策。你必須在至少4個部門達到Level 6——意思是翡翠綠的主要業務你全部都能真正懂。',
+    daily:'從整店角度思考、協助店長、看各部門連動、資源調度',
+    reqs:['理解門店整體運作','能看部門間的連動與卡點','能協助店長進行整體管理','能從營運成果角度思考問題','能判斷各部門問題','能進行資源調度','能參與營運決策'],
+    crossDept:'⭐ 升級關鍵：至少4個部門達 Level 6，其餘部門達 Level 4',
+    milestone:'成功代理店長部分職責，整店資源調度成功案例'
+  },
+  11:{
+    title:'營運長', phase:'領導期', phaseColor:'#AD1457',
+    emoji:'⚡',
+    story:'你是翡翠綠的實際運作核心。你管理整體門店，對營業成果、效率、人力配置負責，制定短中長期策略，監控各部門績效，統整問題並推動改善。老闆可以去做「只有老闆能做的事」，因為整家店有你在。',
+    daily:'整體門店營運、跨部門整合、策略制定、績效監控',
+    reqs:['管理整體門店運作','協調各部門資源','對營業成果、執行效率、人力配置負責','能統整問題並推動改善方案','制定營運策略（短中長期）','監控各部門績效','確保整體營運穩定與成長'],
+    crossDept: null,
+    milestone:'全店KPI達標，老闆自由度明顯提升，推動改善方案落地'
+  },
+  12:{
+    title:'儲備店長', phase:'領導期', phaseColor:'#AD1457',
+    emoji:'🚀',
+    story:'你幾乎可以當店長了。你能代理店長的日常工作，獨立面對所有現場經營問題，處理人、貨、場、流程和成果。你帶領整體團隊，管理營收和現場，執行營運策略。你等的只是正式傳承的時機到來。',
+    daily:'代理店長職責、獨立面對現場經營、管理整體團隊',
+    reqs:['可代理店長部分工作','可獨立面對現場經營問題','能處理人、貨、場、流程與成果','具備帶領整店前進的能力','可管理營收、人力與現場','可執行營運策略','可帶領整體團隊'],
+    crossDept: null,
+    milestone:'完整代理店長職責至少6個月，制定下一年度發展計畫'
+  },
+  13:{
+    title:'店長', phase:'領導期', phaseColor:'#AD1457',
+    emoji:'🏅',
+    story:'你就是翡翠綠。你對整家店的營收、毛利、人員、制度、顧客體驗負責，帶領主管群推動方向，建立門店文化，培養下一位營運長和儲備店長。你不只是在管這家店，你是在讓翡翠綠有能力複製成第二店、第三店。',
+    daily:'全面負責單店、建立文化制度、培育接班梯隊、複製擴張準備',
+    reqs:['對營收、毛利、人員、制度、顧客體驗負責','能帶領主管群推動方向','能建立門店文化與標準','能培養下一位營運長與儲備店長','能作為未來複製第二店、第三店的核心角色'],
+    crossDept: null,
+    milestone:'店務完全自主運作，接班梯隊成形，老闆自由度達到最高'
+  },
+};
+
+// ═══════════════════════════════════════════════════
+// TRACK ROLE UNLOCKS PER LEVEL
+// ═══════════════════════════════════════════════════
+const TRACK_UNLOCKS = {
+  '門市陳列+加工': {
+    1:['店內引導科','線上引導科/社群'],
+    2:['門市商品陳列科'],
+    3:['現吃果盤科','存貨管理科'],
+    4:['品質驗收科','加工服務科'],
+    5:['（帶班）陳列組長','（培訓）新人陳列指導'],
+    6:['門市陳列主管','加工品質主管'],
+    7:['資深門市陳列主管'],
+    8:['門市功能統籌'],
+  },
+  '行政/財務': {
+    1:['店內引導科','線上引導科/社群'],
+    2:['商品記錄科','帳務電子科'],
+    3:['採購單據科','書面溝通科'],
+    4:['出納科','現金管理科','帳單審核科'],
+    5:['財務報表科','消耗品科','包裝材料科'],
+    6:['薪資科','財務計畫科','行政主管'],
+    7:['資深財務主管'],
+    8:['財務行政功能長'],
+  },
+  '收銀銷售': {
+    1:['店內引導科','線上引導科/社群'],
+    2:['試吃科','銷售科'],
+    3:['現吃果盤科','櫃檯包裝科'],
+    4:['客戶處理科','退換貨科'],
+    5:['（帶班）銷售組長','業績追蹤負責人'],
+    6:['收銀銷售主管','客服主管'],
+    7:['資深銷售主管'],
+    8:['銷售功能長'],
+  },
+  '網絡': {
+    1:['店內引導科','線上引導科/社群'],
+    2:['線上銷售科/官網社群','訂單科'],
+    3:['型錄科','線上宣傳科/官網優化'],
+    4:['宣傳品科','客服科'],
+    5:['宣傳材料科/內容行銷','客戶資料庫科/會員系統'],
+    6:['行銷企劃科','媒體廣告科','網絡主管'],
+    7:['資深數位行銷主管'],
+    8:['網絡功能長'],
+  },
+  '包裝': {
+    1:['店內引導科','線上引導科/社群'],
+    2:['打包科','蔬菜包裝科'],
+    3:['宅配包裝科'],
+    4:['交貨科/黑貓自取','發貨安排科/黑貓Lalamove'],
+    5:['當日外送科','採購配送課/司機'],
+    6:['物流包裝主管'],
+    7:['資深物流主管'],
+    8:['物流供應鏈功能長'],
+  }
+};
+
+// Verification question bank — 選項設計：四個都是真實員工可能做的事，沒有「明顯到爆」的錯誤
+const VERIFY_QB = {
+  '品質驗收科': {
+    q:'收到一批進貨蘋果，打開後發現有幾顆底部有輕微碰傷，其他看起來正常。你怎麼做？',
+    opts:[
+      '把碰傷的集中放到旁邊，等主管回來再一起決定',
+      '把碰傷的挑出來、拍照記錄、聯絡採購，其餘正常品上架',
+      '把所有蘋果先放進冷藏，避免再惡化，等明天重新確認',
+      '全部上架，輕微碰傷不影響口感，賣完再說'
+    ],
+    ans:1, explain:'驗收當下就要完成分類、記錄、回報。等待或延後處理會讓損耗擴大，也會讓採購無法即時與廠商處理差異。'
+  },
+  '加工服務科': {
+    q:'你剛切完一批蘋果，客人立刻要求現切木瓜。刀具應該怎麼處理？',
+    opts:[
+      '用清水沖洗乾淨後直接使用，蘋果和木瓜都是水果沒問題',
+      '用洗碗精洗淨、消毒液噴過、晾乾或擦乾後再使用',
+      '換一把備用刀，這把等等有空再洗',
+      '用乾淨的廚房紙巾仔細把刀擦乾再用'
+    ],
+    ans:1, explain:'食品安全標準：洗淨→消毒→晾乾，缺一不可。用紙巾擦或只用清水沖，沒有消毒步驟，仍有交叉污染風險。'
+  },
+  '出納科': {
+    q:'今天收銀後對帳，收銀機記錄和實際現金多了100元，你怎麼處理？',
+    opts:[
+      '再數幾次，確認真的多100元，等主管明天再說',
+      '記錄差異金額、填寫差異記錄，當天上報主管',
+      '把多的100元先放在一個信封標記，留到月底對帳再處理',
+      '把現金數字更新為機器顯示的數字，差異記在備忘錄裡'
+    ],
+    ans:1, explain:'現金差異必須當天記錄上報，不能等到明天或月底。差異不論多少都可能是系統問題或操作問題的訊號，延遲處理會讓問題難以追查。'
+  },
+  '現金管理科': {
+    q:'今天收銀後對帳，收銀機記錄和實際現金多了100元，你怎麼處理？',
+    opts:[
+      '再數幾次，確認真的多100元，等主管明天再說',
+      '記錄差異金額、填寫差異記錄，當天上報主管',
+      '把多的100元先放在一個信封標記，留到月底對帳再處理',
+      '把現金數字更新為機器顯示的數字，差異記在備忘錄裡'
+    ],
+    ans:1, explain:'現金差異必須當天記錄上報，不能等待。任何差異都是需要追蹤的訊號。'
+  },
+  '帳務電子科': {
+    q:'在系統輸入當日進貨數量時，系統顯示「庫存不足，無法完成入庫」。你怎麼做？',
+    opts:[
+      '先確認自己輸入的商品代碼是否正確，確認無誤後通知系統管理員',
+      '先把數量分批輸入，看看系統會不會過',
+      '截圖記錄錯誤訊息，等主管回來讓他決定',
+      '把入庫數量先記在紙本，等系統恢復正常再補輸'
+    ],
+    ans:0, explain:'第一步是確認自己輸入是否正確（代碼、數量），確認無誤才能判斷是系統問題，再通知管理員。截圖等待或紙本備記都會造成帳務延誤。'
+  },
+  '採購單據科': {
+    q:'你收到一份採購單，但廠商實際送來的數量比採購單少了5公斤，廠商說「下次補足」。你怎麼做？',
+    opts:[
+      '接受廠商說法，先驗收全部，備註「下次補5公斤」',
+      '在採購單記錄實際收貨量、拍照留存，通知採購和主管，要求廠商提供補貨確認',
+      '拒絕收貨，要求廠商重新安排完整的配送',
+      '先收貨，等補足之後再一起做驗收記錄'
+    ],
+    ans:1, explain:'採購差異必須當下記錄並告知採購和主管，讓公司保有書面證據。口頭承諾「下次補」沒有約束力，必須有正式的補貨確認文件。'
+  },
+  '銷售科': {
+    q:'客人問這批芒果甜不甜，但你今天還沒試吃過這批貨。你怎麼回答？',
+    opts:[
+      '說「非常甜，這批特別好！」——反正大部分客人不會回來抱怨',
+      '說「我今天還沒試過這批，讓我幫您看一下品種和產地，跟您說明一下…」',
+      '說「我剛來不太清楚，你先試吃看看吧」',
+      '說「這個問題我需要問一下主管，請稍等」'
+    ],
+    ans:1, explain:'誠實說明自己沒試過，同時用產品知識（品種、產地、季節）給出有根據的建議，這才是專業的銷售方式。說謊推銷或完全推脫都損害信任。'
+  },
+  '客戶處理科': {
+    q:'客人拿著前天買的水果說不新鮮要退貨，但你發現他可能是常溫放太久了。你怎麼做？',
+    opts:[
+      '直接說「水果需要冷藏，保存不當無法退換」，請他看購買說明',
+      '先道歉讓客人感受被重視，詢問保存方式，說明正確保存方法，再依退換貨政策處理',
+      '立刻幫客人換一份新的，什麼都不多問以免衝突',
+      '先請客人等一下，去問主管這種情況該怎麼辦'
+    ],
+    ans:1, explain:'先同理客人的感受，再了解情況，最後按政策處理。直接拒絕容易激化衝突；什麼都不問就換貨會讓公司承擔不必要的損失。'
+  },
+  '退換貨科': {
+    q:'客人拿著前天買的水果說不新鮮要退貨，但你發現他可能是常溫放太久了。你怎麼做？',
+    opts:[
+      '直接說「水果需要冷藏，保存不當無法退換」，請他看購買說明',
+      '先道歉讓客人感受被重視，詢問保存方式，說明正確保存方法，再依退換貨政策處理',
+      '立刻幫客人換一份新的，什麼都不多問以免衝突',
+      '先請客人等一下，去問主管這種情況該怎麼辦'
+    ],
+    ans:1, explain:'先同理，再了解，最後按政策處理。'
+  },
+  '訂單科': {
+    q:'一個客人下午2點下單，要求「今日配送」，但今日配送截止是下午1點。你怎麼做？',
+    opts:[
+      '先接單，備注「今日盡量安排」，讓配送組自己決定',
+      '立即聯繫客人說明已過截止、無法今日配送，詢問是否改明日，並更新系統備注',
+      '不接單也不通知，讓訂單在系統裡等明天自動處理',
+      '接單後標記「逾時訂單」，等主管來決定要不要特別安排'
+    ],
+    ans:1, explain:'必須主動、即時告知客人，給出明確的替代方案，並更新系統記錄。讓客人自己等待或讓系統自動處理，會造成客人體驗很差。'
+  },
+  '線上銷售科/官網社群': {
+    q:'你要在Instagram發布芒果季促銷貼文，以下哪個時間發布最可能有好的觸及率？',
+    opts:[
+      '早上7–8點，讓客人上班通勤時看到',
+      '午餐前後（11:30–12:30）或傍晚下班（17:30–19:00）',
+      '晚上9–10點，大部分人睡前滑手機',
+      '每個時間效果差不多，只要內容好就行'
+    ],
+    ans:1, explain:'午餐時段和下班時段是台灣社群用戶最活躍的兩個黃金時段，這時發文觸及率和互動率明顯高於其他時段。晚上9–10也不錯，但午餐時段是果店客群購買意願最高的時段。'
+  },
+  '宅配包裝科': {
+    q:'包裝一箱宅配草莓，下面哪個方式最能確保送到客人手上時品質完好？',
+    opts:[
+      '草莓放進盒子，四周放報紙塞滿，確保不會晃動',
+      '先鋪防潮紙，草莓放進格紋托盤定位，四周填充氣泡袋，確保固定且防潮',
+      '把草莓分層裝，每層用保鮮膜隔開，外箱膠帶封緊',
+      '草莓放進盒子後上面放冰袋保鮮，再用膠帶封箱'
+    ],
+    ans:1, explain:'宅配包裝需要同時做到：防潮（防潮紙）、定位（托盤讓草莓不互相擠壓）、防震（氣泡袋）。報紙吸水性不足，保鮮膜隔層不能防震，冰袋雖好但沒有托盤定位草莓還是會擠壓。'
+  },
+  '發貨安排科/黑貓Lalamove': {
+    q:'今天有3筆訂單：A客人要求上午10點前到；B客人要求下午3點後到；C客人沒有時間要求。你的發貨安排順序是？',
+    opts:[
+      '依訂單成立時間順序處理，先到先服務',
+      '先安排A（有最嚴格的時間限制），再排C，最後排B（彈性最大）',
+      '先排最近的地址，節省物流時間和成本',
+      '先排B（時間最長可以準備），再A，最後C'
+    ],
+    ans:1, explain:'有硬性時間限制的訂單（A）最優先；沒有指定時間（C）次之；有彈性時間窗口（B）最後安排。這是避免錯過客人指定時間的基本排程邏輯。'
+  },
+  '門市商品陳列科': {
+    q:'你正在補貨，新到的水果要如何與架上原有的舊貨一起陳列？',
+    opts:[
+      '新的放最前面讓客人先看到最新鮮的，舊的放後面等新的賣完再賣',
+      '舊的移到前面讓客人先選，新的補到後面（先進先出原則）',
+      '新舊混在一起，客人會自己挑選，自然淘汰',
+      '新的和舊的分開陳列，新的標「新到貨」，舊的標「促銷特賣」'
+    ],
+    ans:1, explain:'先進先出（FIFO）是防止損耗的核心陳列原則——先進貨的要先被賣出去，否則舊貨會在新貨後面越放越久，增加損耗。'
+  },
+  '存貨管理科': {
+    q:'盤點時發現實際庫存比系統記錄少了10顆蘋果。你怎麼做？',
+    opts:[
+      '直接把系統數字改成實際數字，差異小不需要大驚小怪',
+      '記錄差異數量，嘗試找出原因（損耗未記錄？銷售漏記？），找到原因後才修正系統並報告主管',
+      '先記在紙本備忘，等月底盤點時一起看是不是累積的問題',
+      '通知主管，讓主管決定是否要修改系統數字'
+    ],
+    ans:1, explain:'直接改數字而不找原因，會讓損耗或流程問題永遠無法被發現。正確做法是找原因→修正記錄→報告主管，讓差異可以被追蹤和改善。'
+  },
+  '試吃科': {
+    q:'你正在做草莓試吃推廣，一位客人試吃後說「還好而已，不算很甜」。你怎麼回應？',
+    opts:[
+      '說「這批確實比較一般，你下次再來看看」，讓他離開',
+      '詢問他平常喜歡什麼口味，推薦另一個他可能更喜歡的品項',
+      '再給他一顆試試，說「你再吃一顆看看，後味很甜」',
+      '說「每個人口味不一樣，謝謝你的意見！」然後繼續招呼其他客人'
+    ],
+    ans:1, explain:'試吃的目的是幫客人找到適合他們的商品，不是讓每個人都買同一樣東西。了解喜好、轉推薦，比讓客人空手而歸或硬推同一品項更有效。'
+  },
+};
+
+const INTEREST_Q = [
+  {q:'如果今天可以自選一件工作來做，你比較想做哪個？',opts:[{t:'整理和陳列水果，讓店面看起來漂亮乾淨',tracks:{'門市陳列+加工':3}},{t:'用LINE或Instagram回覆客人訊息、發宣傳貼文',tracks:{'網絡':3}},{t:'核對帳單，確認今天的財務數字正確',tracks:{'行政/財務':3}},{t:'幫客人挑選和包裝他們想要的水果禮盒',tracks:{'收銀銷售':2,'包裝':2}}]},
+  {q:'門市有些水果快到期了，你最想用哪個方式處理？',opts:[{t:'立刻把快到期的移到促銷區，更新標示讓動線清楚',tracks:{'門市陳列+加工':3}},{t:'拍照發社群，做限時特賣貼文推播出去',tracks:{'網絡':3}},{t:'計算損耗成本，記錄回報財務',tracks:{'行政/財務':3}},{t:'主動向每位進來的客人推薦這些水果',tracks:{'收銷銷售':3}}]},
+  {q:'你最喜歡哪種工作場景？',opts:[{t:'安靜地完成文書、帳務或系統作業',tracks:{'行政/財務':3}},{t:'持續與客人面對面互動、推薦商品',tracks:{'收銀銷售':3}},{t:'透過手機或電腦與線上客人互動',tracks:{'網絡':3}},{t:'和同事合作完成出貨或包裝任務',tracks:{'包裝':2,'門市陳列+加工':1}}]},
+  {q:'做完什麼事情讓你最有成就感？',opts:[{t:'帳目核對無誤，報表做好了',tracks:{'行政/財務':3}},{t:'成功說服猶豫的客人買了禮盒',tracks:{'收銀銷售':3}},{t:'一篇貼文帶來很多線上訂單',tracks:{'網絡':3}},{t:'包裝完成一整批完美的宅配禮盒準時出貨',tracks:{'包裝':3}}]},
+  {q:'如果公司提供學習機會，你最想學哪個技能？',opts:[{t:'財務報表和成本管理',tracks:{'行政/財務':3}},{t:'銷售心理學和客戶關係管理',tracks:{'收銀銷售':3}},{t:'社群行銷和影片內容創作',tracks:{'網絡':3}},{t:'物流管理和供應鏈優化',tracks:{'包裝':3}},{t:'陳列設計和商品視覺化',tracks:{'門市陳列+加工':3}}]},
+  {q:'對於未來帶人、成為主管，你的感受是？',opts:[{t:'很期待，我想帶新人、分配任務',tracks:{_mgmt:3}},{t:'可以接受，但我更想先把本職做精',tracks:{_expert:3}},{t:'有點緊張但願意學習',tracks:{_growth:2}},{t:'目前不考慮，先把手上工作做好',tracks:{_stable:2}}]},
+];
+
+const CURRICULUM = {
+  general:[
+    {code:'G01',name:'水果知識基礎',kpi:'通過口頭抽查：商品種類、產季、品質特徵',type:'通識'},
+    {code:'G02',name:'食品衛生與安全',kpi:'通過衛生安全測驗，現場操作合格',type:'通識'},
+    {code:'G03',name:'顧客服務基礎',kpi:'主管評分≥3/5，零重大客訴',type:'通識'},
+    {code:'G04',name:'公司規章與職場行為準則',kpi:'完成閱讀簽核，出勤紀律達標',type:'通識'},
+    {code:'G05',name:'翡翠綠品牌文化與使命',kpi:'能口述公司使命願景與口號',type:'通識'},
+    {code:'G06',name:'店內/線上引導基礎',kpi:'能獨立完成店內引導與基礎社群回覆',type:'通識'},
+  ],
+  tracks:{
+    '門市陳列+加工':{
+      lv12:[{code:'A01',name:'商品陳列標準與動線設計',kpi:'陳列合格率≥90%',type:'必修'},{code:'A02',name:'存貨記錄與補貨流程（FIFO先進先出）',kpi:'盤點準確率≥95%',type:'必修'},{code:'A03',name:'設備清潔與食品衛生操作',kpi:'衛生檢查合格',type:'必修'}],
+      lv23:[{code:'A04',name:'水果分級與品質判斷',kpi:'分級準確率≥90%',type:'必修'},{code:'A05',name:'加工操作標準（現切、包裝）',kpi:'出品速度達標，客訴率≤1%',type:'必修'}],
+      lv34:[{code:'A06',name:'品質驗收SOP',kpi:'驗收記錄完整，差異回報率100%',type:'必修'},{code:'A07',name:'損耗管理與記錄分析',kpi:'損耗率低於部門標準',type:'必修'}],
+      lv45:[{code:'A08',name:'陳列優化與跨部門支援',kpi:'優化提案至少1件/月',type:'選修'}]
+    },
+    '行政/財務':{
+      lv12:[{code:'B01',name:'POS系統操作與商品建檔',kpi:'建檔準確率100%',type:'必修'},{code:'B02',name:'商品記錄與資料維護',kpi:'記錄完整率100%',type:'必修'},{code:'B03',name:'書面溝通與文件處理',kpi:'回覆時間≤24小時',type:'必修'}],
+      lv23:[{code:'B04',name:'帳務電子系統操作',kpi:'輸入準確率≥99%',type:'必修'},{code:'B05',name:'採購單據處理與追蹤',kpi:'單據完整率100%',type:'必修'},{code:'B06',name:'現金出納與核對作業',kpi:'零現金差異未上報',type:'必修'}],
+      lv34:[{code:'B07',name:'財務報表製作基礎',kpi:'日報月報準時，數字準確率≥99%',type:'必修'},{code:'B08',name:'消耗品與包材採購管理',kpi:'庫存不斷貨率100%',type:'必修'}],
+      lv45:[{code:'B09',name:'薪資計算與人事管理',kpi:'薪資零錯誤，準時發放',type:'必修'},{code:'B10',name:'財務計畫與成本分析',kpi:'每月財務計畫準時提交',type:'選修'}]
+    },
+    '收銀銷售':{
+      lv12:[{code:'C01',name:'收銀機操作與現金核對',kpi:'收銀準確率100%',type:'必修'},{code:'C02',name:'產品知識與推薦話術',kpi:'能介紹20種以上水果',type:'必修'},{code:'C03',name:'試吃活動執行標準',kpi:'試吃轉購率≥30%',type:'必修'}],
+      lv23:[{code:'C04',name:'銷售技巧與加購提案',kpi:'連帶銷售率達標',type:'必修'},{code:'C05',name:'禮盒配套銷售',kpi:'禮盒成交率，客戶滿意度',type:'必修'}],
+      lv34:[{code:'C06',name:'客訴處理與退換貨流程',kpi:'客訴解決率100%',type:'必修'},{code:'C07',name:'業績分析與週報回饋',kpi:'週報準時，能分析銷售趨勢',type:'必修'}],
+      lv45:[{code:'C08',name:'客戶關係管理（CRM基礎）',kpi:'回購率提升，VIP客戶追蹤完整',type:'選修'}]
+    },
+    '網絡':{
+      lv12:[{code:'D01',name:'社群平台基礎操作（IG/FB/LINE）',kpi:'每週發文達標，回覆率≥95%',type:'必修'},{code:'D02',name:'線上訂單處理流程',kpi:'訂單確認時間≤2小時',type:'必修'}],
+      lv23:[{code:'D03',name:'宣傳品與型錄設計',kpi:'按計畫產出，主管審核通過率',type:'必修'},{code:'D04',name:'線上宣傳文案寫作',kpi:'文案點擊率達部門標準',type:'必修'},{code:'D05',name:'官網優化基礎',kpi:'頁面更新準時，基本SEO規範',type:'必修'}],
+      lv34:[{code:'D06',name:'線上客服與危機回應',kpi:'客服滿意度≥4.2/5',type:'必修'},{code:'D07',name:'會員系統與CRM管理',kpi:'會員資料準確率，活躍會員率提升',type:'必修'}],
+      lv45:[{code:'D08',name:'行銷數據分析與報告',kpi:'每月數據報告準時',type:'必修'},{code:'D09',name:'媒體廣告投放基礎',kpi:'廣告ROI達標',type:'選修'}]
+    },
+    '包裝':{
+      lv12:[{code:'E01',name:'包裝標準（一般/宅配/禮盒）',kpi:'包裝合格率≥98%',type:'必修'},{code:'E02',name:'標示規範與正確標貼',kpi:'標示錯誤率零容忍',type:'必修'}],
+      lv23:[{code:'E03',name:'物流平台操作（黑貓/Lalamove）',kpi:'單號建立準確率100%',type:'必修'},{code:'E04',name:'蔬菜包裝與保鮮標準',kpi:'包裝合格率達標',type:'必修'},{code:'E05',name:'發貨排程與優先順序管理',kpi:'準時出貨率≥95%',type:'必修'}],
+      lv34:[{code:'E06',name:'宅配品質控制與異常處理',kpi:'配送問題回報率100%',type:'必修'},{code:'E07',name:'當日外送流程管理',kpi:'準時達標率，零配送事故',type:'必修'}],
+      lv45:[{code:'E08',name:'供應鏈與採購配送協調',kpi:'補貨延誤率降低',type:'選修'}]
+    }
+  },
+  elective:[
+    {code:'X01',name:'跨部門職務了解（輪調入門）',kpi:'完成2個部門的基礎認識報告',type:'選修'},
+    {code:'X02',name:'顧客心理學基礎',kpi:'完成課程測驗，銷售應用案例1件',type:'選修'},
+    {code:'X03',name:'領導力基礎（Level 4+）',kpi:'帶新人1人，新人Level提升',type:'選修'},
+    {code:'X04',name:'SOP制定方法（Level 4+）',kpi:'完成1份SOP文件，主管審核通過',type:'選修'},
+    {code:'X05',name:'數據分析入門',kpi:'能製作基礎數據圖表，提出1項改善建議',type:'選修'},
+  ]
+};
+
+// ═══════════════════════════════════════════════════
+// LEARNING PACK — 帶回家練習
+// ═══════════════════════════════════════════════════
+const LEARN_PACK = {
+  G01:{practice:'每天練習認識1種新水果：品種名、產地、甜度特徵、常見搭配。可以拍照做自己的「水果筆記」。',assess:'主管口頭抽查：隨機說出3種水果的特徵，都能回答才算通過。',home:'在家可看：農業部水果百科（agri.gov.tw），或在超市/果攤觀察標示學習。'},
+  G02:{practice:'回家練習：正確洗手7步驟（至少20秒）、食品存放溫度區間記憶（冷藏4°C以下、冷凍-18°C以下）。',assess:'現場衛生操作演示：正確洗手、刀具消毒程序、熟食生食分開存放，三項全部合格。',home:'可參考衛福部食品安全資訊網（fda.gov.tw）食品衛生教育影片。'},
+  G03:{practice:'每天在家練習：遇到「不太清楚」時如何誠實但有幫助地回答客人，用口語模擬3個客人問題。',assess:'主管觀察1週：處理客人互動的評分達3/5以上，且一週內無重大客訴。',home:'可以把常見客人問題寫下來，自己先想好標準答案，再請家人朋友扮演客人練習。'},
+  G04:{practice:'把公司規章列印或截圖，逐條閱讀，標記自己不確定的項目，下班後請教主管。',assess:'完成閱讀並簽名確認，連續30天出勤紀律達標（準時、請假流程正確）。',home:'把公司規章放在手機裡，通勤時複習，特別記住請假、換班的正確流程。'},
+  G05:{practice:'練習用自己的話說出翡翠綠的使命（老闆希望這家店帶給客人和員工什麼）、品牌特色（為什麼客人要選翡翠綠而不是其他水果店）。',assess:'能口述公司使命願景和品牌特色，讓主管覺得你真的理解，不是背稿。',home:'問自己：「如果我要跟朋友介紹翡翠綠，我會怎麼說？」練習講清楚。'},
+  G06:{practice:'把店內引導路線走一遍，背下每個區域的商品分類。練習如何向不熟悉的客人說明店內動線。',assess:'能獨立帶客人找到任何商品，並完成基礎的社群訊息回覆（禮貌、準確、不超過2小時回覆）。',home:'在家練習：如果客人LINE問「有沒有愛文芒果？多少錢？」，你的標準回覆格式是什麼？'},
+  A01:{practice:'每天觀察一個你覺得陳列「可以更好」的地方，思考怎麼改，記錄下來。訓練自己的陳列美感。',assess:'陳列成果照相記錄，每週主管評核：合格率≥90%，補貨有按時完成。',home:'參考Instagram或Pinterest搜尋「水果陳列」「蔬果展示」，截圖記錄靈感。'},
+  A02:{practice:'背下FIFO（先進先出）三個字的意思和操作原則，每次補貨自我確認有沒有做到。',assess:'盤點準確率≥95%，主管隨機抽查某區域是否有舊貨壓在新貨後面。',home:'想一個記憶口訣：「舊的站前面，新的站後面，先進門的先出去」。'},
+  A03:{practice:'把食品衛生的刀具消毒步驟背熟：洗→消毒→晾/擦乾，順序不可以亂。練習計時：整個流程要在幾分鐘內完成？',assess:'衛生檢查合格，現場示範刀具消毒程序正確，不需要提示就能完成。',home:'在家洗碗刀具時練習養成習慣：洗完用稀釋酒精或食品級消毒噴劑噴過。'},
+  A04:{practice:'每次上班時拿一種水果認真觀察：看顏色、聞香氣、按軟硬，記錄「這樣的狀態代表什麼」。',assess:'能準確分辨10種以上水果的品質狀態（好的/即將到期/不良品），分級準確率≥90%。',home:'買水果時練習：問攤販「這批甜嗎？怎麼判斷好的？」主動學習老師傅的眼力。'},
+  A05:{practice:'計時練習現切速度，記錄自己每種水果切完一份需要多久，設定目標縮短時間。',assess:'出品速度達標（主管設定標準），客人等待投訴率≤1%。',home:'在家練習刀工（切蔬果），注意手指位置安全，熟悉不同水果的切法和去皮方式。'},
+  A06:{practice:'每次驗收時用手機拍照紀錄，把「我照了什麼」和「我記錄了什麼」對比，確認有沒有漏掉。',assess:'驗收記錄完整率100%，所有差異在當天完成回報，主管可以追查每筆記錄。',home:'準備一個小本子或用手機備忘錄，練習寫驗收記錄的格式：日期、品項、數量、狀態、差異說明。'},
+  A07:{practice:'每天記錄本區域的損耗（哪些沒賣出去、為什麼），一週後自己分析原因，思考下週怎麼改善。',assess:'月損耗率低於部門標準（主管公布數字），月報準時提交。',home:'想一想：每次看到快到期的水果，你知道那是損耗嗎？練習在心裡計算損耗成本。'},
+  B01:{practice:'把POS系統的操作步驟寫下來，練習到不需要看筆記就能完成商品建檔。',assess:'建檔準確率100%（無錯誤商品代碼或價格），操作速度達到主管要求。',home:'用紙本模擬練習POS作業流程：商品代碼、類別、售價、庫存單位，每個欄位練習填寫。'},
+  B02:{practice:'練習每天的商品記錄，確認格式正確、資料完整，下班前對一次當天記錄有沒有漏項。',assess:'記錄完整率100%，資料準時更新（不能有漏日或漏項）。',home:'建立一個自己的記錄模板（Excel或紙本），每天練習完整記錄，不漏任何欄位。'},
+  B03:{practice:'練習寫一封正式的書面通知（給供應商、給主管），格式、用詞要正確，不能有錯字。',assess:'文件格式正確率，回覆時間≤24小時，主管評核通過。',home:'找一封公司的正式文件看格式，模仿寫一封，請主管或同事給你回饋。'},
+  B04:{practice:'把帳務電子系統的每日作業流程做成步驟清單，每天操作前看一遍，確認自己沒有跳過任何步驟。',assess:'輸入準確率≥99%，每日準時完成，主管查帳無異常。',home:'背下帳務操作的幾個原則：輸入前確認、輸入後核對、發現異常立即回報，不等待。'},
+  B05:{practice:'練習「採購單核對」：拿一張採購單，逐項對照，訓練眼力注意每一個細節（品項、規格、數量、單位）。',assess:'單據完整率100%，差異3天內完成處理，無未跟進的採購差異。',home:'把採購單的關鍵欄位背熟（品名、規格、數量、單位、廠商），知道每個欄位的意義。'},
+  B06:{practice:'練習現金點鈔：計時練習點100張鈔票的速度和準確度，訓練手感。',assess:'零現金差異未上報，每日核對準時完成，主管查帳零異常。',home:'在家練習點鈔、快速心算（找零練習），這是現金作業的基本功。'},
+  B07:{practice:'練習閱讀一份基本的損益報表，認識收入、支出、毛利這幾個欄位的意義。',assess:'日報月報準時提交，數字準確率≥99%，主管查核無重大錯誤。',home:'找一個簡單的Excel表格，練習製作一張日報表：今日收入、今日支出、今日毛利。'},
+  B08:{practice:'練習定期盤點消耗品庫存，記錄「現有數量」和「預計消耗速度」，提前計算補貨時間點。',assess:'庫存不斷貨率100%（消耗品從未出現缺貨），成本控制在預算內。',home:'觀察家裡的消耗品（衛生紙、清潔劑），練習預測「什麼時候會用完、什麼時候要買」的思維。'},
+  B09:{practice:'學習薪資計算的基本邏輯：底薪、加班費、扣款項目（勞健保）各自怎麼算。',assess:'薪資計算零錯誤，準時發放，員工無投訴。',home:'可以找台灣勞動部的薪資計算說明，了解基本工資、加班費倍率的法規。'},
+  B10:{practice:'練習看公司每月損益，思考「哪裡花最多？」「哪裡可以省？」，寫下你的觀察。',assess:'每月財務計畫準時提交，異常項目即時預警，主管評核通過。',home:'參考書籍：《財務報表，一看就懂》或類似入門書，建立財務思維。'},
+  C01:{practice:'計時練習收銀作業，目標是收銀準確且速度達標；練習快速心算找零。',assess:'收銀準確率100%（零未上報差異），操作速度達到主管設定標準。',home:'在家用計算機練習：給自己隨機出題「客人付200元買了183元的商品，找多少？」快速心算。'},
+  C02:{practice:'每週挑3種水果深入研究：品種、產地、甜度、保存方式、推薦吃法，能流暢跟客人說明。',assess:'主管隨機測試：能介紹20種以上水果，客人滿意度評分≥4/5。',home:'買水果時練習研究：看標籤、問老闆、查網路，積累水果知識庫。'},
+  C03:{practice:'練習試吃推廣時的標準開場白：如何邀請客人試吃、試吃後如何接話、如何自然地引導購買決定。',assess:'試吃轉購率≥30%（10個試吃客人至少3個購買），衛生操作合格。',home:'對著鏡子練習試吃推廣話術，直到聽起來自然不像在背稿。'},
+  C04:{practice:'練習加購提案的時機和方式：什麼時候提、怎麼說不讓客人覺得被推銷，找出自然搭配的推薦邏輯。',assess:'連帶銷售率達部門標準，月業績達成率≥90%。',home:'練習：客人買芒果，你會怎麼自然地推薦愛文+草莓的禮盒組合？'},
+  C05:{practice:'熟記翡翠綠所有禮盒配套的內容、售價、適合的送禮場合（生日、探病、節日），能立刻給客人具體建議。',assess:'禮盒成交率達標，客戶滿意度評分良好。',home:'把所有禮盒配套做成一張自己的「禮盒速查表」，放在手機裡隨時查閱。'},
+  C06:{practice:'練習客訴處理的四步驟：聽（不打斷）→同理（說出感受）→說明→解決。用模擬情境反覆練習。',assess:'客訴解決率100%，升級到主管的案件比例≤10%。',home:'把過去遇到的困難情況重播一遍：如果你用正確的方式處理，你會怎麼說？'},
+  C07:{practice:'每週做一份簡單的銷售分析：本週賣得最好的是什麼？最差的？為什麼？寫下你的觀察。',assess:'週報準時提交，能指出至少1個銷售趨勢或異常並說明原因。',home:'從你自己的觀察開始：「今天哪個東西賣得特別好？可能是因為什麼？」訓練分析思維。'},
+  C08:{practice:'練習記住回購客人的偏好（喜歡什麼水果、禮盒、口味），讓他們感覺被記得。',assess:'回購率穩定提升，VIP客戶有追蹤紀錄，客人叫得出你的名字。',home:'用手機備忘錄記下幾個常客的喜好，練習在他們下次來時主動提起。'},
+  D01:{practice:'練習在IG/FB/LINE上發一篇促銷貼文：圖片要清楚、文案要簡短有力、時間標示清楚。',assess:'每週發文達到數量標準，回覆訊息率≥95%，回覆時間≤2小時。',home:'每天花10分鐘研究一個你覺得做得好的水果店或食品品牌的社群，學習他們的發文節奏和風格。'},
+  D02:{practice:'把線上訂單處理流程做成步驟清單，練習到每個步驟都能在規定時間內完成。',assess:'訂單確認時間≤2小時，差錯率≤1%，客人無因遺漏訂單而投訴。',home:'用手機模擬練習：收到LINE訂單，從接收→確認→回覆，完整流程需要幾分鐘？'},
+  D03:{practice:'練習用Canva或其他設計工具製作一張促銷DM，確認視覺清楚、資訊完整、沒有錯別字。',assess:'設計成品按計畫產出，主管審核通過率，基本設計規範遵守。',home:'Canva有免費版，可以在家練習製作各種尺寸的社群貼文和DM，熟悉基本設計操作。'},
+  D04:{practice:'練習寫產品文案：同一個芒果，用不同的角度描述（甜度、產地、限定時令、送禮場合），各寫3版。',assess:'文案點擊率和互動率達部門標準，文字無錯誤。',home:'每天挑一個水果，練習寫3個不同角度的產品描述，各不超過50字。找朋友回饋哪個最吸引人。'},
+  D05:{practice:'學習官網基本維護：如何更新商品圖片、修改售價、更新首頁輪播。',assess:'頁面更新準時完成，基本SEO規範執行（標題、描述、關鍵字），主管檢查無錯誤。',home:'Google「SEO基礎入門」，理解什麼是關鍵字、標題標籤、描述標籤，為什麼重要。'},
+  D06:{practice:'練習線上客服的標準回覆格式：如何禮貌地回覆投訴、如何在限時內說明處理方案。',assess:'客服滿意度≥4.2/5，危機狀況（負評、投訴）回應時間≤1小時。',home:'蒐集幾個你覺得回覆得好的客服案例，分析他們的語氣、格式、處理方式。'},
+  D07:{practice:'熟悉會員系統的功能：如何查詢會員資料、更新備注、識別VIP客人，確保資料準確。',assess:'會員資料準確率達標，活躍會員率穩定提升。',home:'思考：「什麼樣的會員服務會讓我自己想一直回來買？」從消費者角度理解CRM的價值。'},
+  D08:{practice:'練習讀懂基本數據報告：追蹤率、轉換率、觸及數、互動數各代表什麼，哪個高/低代表什麼問題。',assess:'每月數據報告準時提交，能指出至少1個數據異常並提出可能原因。',home:'Google Analytics或Meta Business Suite都有教學影片，可以在家自學基本數據解讀。'},
+  D09:{practice:'學習Meta廣告後台基本操作：如何設定受眾、出價、投放期間，如何看廣告成效。',assess:'廣告ROI達標，投放計畫準時執行，不超預算。',home:'Meta Blueprint（Facebook官方免費課程）有廣告投放入門課程，可以在家自學取得認證。'},
+  E01:{practice:'把所有包裝格式的步驟寫成自己的清單：一般包、宅配包、禮盒包，各需要哪些材料和步驟？',assess:'包裝合格率≥98%，客人收到貨後因包裝問題的投訴率≤0.5%。',home:'在家練習包裝：找一個易碎的東西（雞蛋），用報紙或氣泡袋包裝，看能不能從1樓安全拿到3樓不破。'},
+  E02:{practice:'背熟各種標示的正確格式：品名、重量、保存期限、保存方式，每個欄位都必須有。',assess:'標示錯誤率零容忍：每個出貨商品標示完整且正確。',home:'下次去超市時練習看食品標示，記住哪些資訊是必填的、格式是什麼。'},
+  E03:{practice:'把黑貓和Lalamove的寄件流程各做一遍，熟悉介面操作、地址輸入、材積填寫。',assess:'單號建立準確率100%，準時出貨率≥95%，無遺漏訂單。',home:'下載Lalamove APP或到黑貓官網，看寄件教學影片，了解基本操作介面。'},
+  E04:{practice:'練習蔬果包裝的判斷力：這個蔬菜需要什麼包裝才能保持新鮮到明天？學習不同蔬果的保鮮需求差異。',assess:'包裝合格率達標，損耗率在控制範圍內。',home:'觀察家裡的蔬果：哪些放冰箱哪些不用？哪些要密封哪些要通風？建立保鮮常識庫。'},
+  E05:{practice:'練習發貨排程優先順序的判斷：給自己出5道排程題，確認自己對「有嚴格限制的訂單先排」的邏輯很熟。',assess:'準時出貨率≥95%，零遺漏訂單，無因排程失誤導致的延誤。',home:'用Excel或紙本模擬：今天10筆訂單，各有不同的時間要求，你怎麼排？'},
+  E06:{practice:'熟記宅配異常的標準處理流程：客人說沒收到或貨損，第一步、第二步、第三步各是什麼？',assess:'配送問題100%回報，客訴48小時內完成處理，無未追蹤的問題件。',home:'把宅配異常處理SOP用自己的話寫下來，貼在工作區提醒自己。'},
+  E07:{practice:'熟悉當日外送的時間節點：接單截止→整理→出發→完成，每個環節的時間要求是多少分鐘？',assess:'準時達標率達標，零配送事故（無遲到、無送錯、無貨損）。',home:'思考：如果你是客人，等一個「今日配送」的訂單等了多久你會開始焦慮？這個時間就是你的服務標準。'},
+  E08:{practice:'練習閱讀採購訂單和配送排程，理解多個供應商同時協調的邏輯：誰先、誰後、資源怎麼分配。',assess:'補貨延誤率降低，多廠商協調成功率達標。',home:'找一個多廠商協調的場景想像：同時3個供應商說「可以今天配送」，你怎麼安排讓效率最高？'},
+  X01:{practice:'找機會和其他部門的同事聊：他們每天在做什麼、遇到什麼問題，嘗試理解他們的工作內容。',assess:'完成2個部門的基礎認識報告，主管評核對那兩個部門的理解程度。',home:'下班後回想：今天其他部門的工作和我的工作有什麼連動？他們需要我什麼？我需要他們什麼？'},
+  X02:{practice:'練習辨識不同類型的客人：猶豫型、比較型、禮物型、老主顧，各自應該用什麼方式接待？',assess:'完成課程測驗，提交1個實際應用顧客心理學的銷售成功案例。',home:'推薦閱讀：《影響力》（Robert Cialdini）或《說服》入門書，理解人的購買決策心理。'},
+  X03:{practice:'練習「說清楚一件事」：把一個工作任務拆解成步驟，說給新人聽，確認他們聽懂了。',assess:'成功帶新人1名，新人在你指導下達到Level 2。',home:'回想你自己當新人時：什麼樣的說明讓你最快聽懂？什麼方式最讓你困惑？用這個經驗指導別人。'},
+  X04:{practice:'選一個你最熟悉的工作流程，試著把它寫成SOP：步驟清楚、有判斷節點、知道什麼時候要問主管。',assess:'完成1份SOP文件，主管審核通過，其他同事按照你的SOP能獨立完成任務。',home:'SOP格式可以很簡單：步驟1、步驟2、步驟3，加上「如果…就…」的判斷邏輯。先試著寫，再改善。'},
+  X05:{practice:'每週做一個小數據分析：這週哪個商品賣最好/最差，用數字說話（不是感覺），找出可能的原因。',assess:'能製作基礎數據圖表（Excel或Google Sheet），提出1項有數據支撐的改善建議。',home:'學習Excel基本圖表：選中數據→插入→圖表，練習把數字變成視覺化的柱狀圖或折線圖。'},
+};
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let state = {
+  stage:0, tenure:null, track:null,
+  selectedRoles:{}, verifyAnswers:{}, verifyQuestions:[],
+  verifyScore:0, maxVerifyScore:0,
+  interestAnswers:[], interestProfile:{},
+  targetTrack:null, timeline:null, challengeLevel:null,
+  careerPath:null, currentLevel:1,
+  quickMode:false,
+};
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function updateProgress() {
+  const pct = (state.stage / (STAGES.length - 1)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  const ind = document.getElementById('stageIndicator');
+  ind.innerHTML = STAGES.map((s,i) => {
+    let cls = 'stage-dot';
+    if (i < state.stage) cls += ' done';
+    else if (i === state.stage) cls += ' active';
+    return `<div class="${cls}" title="${s}">${i+1}</div>`;
+  }).join('');
+}
+function next() { state.stage++; updateProgress(); render(); window.scrollTo(0,0); }
+function prev() { state.stage--; updateProgress(); render(); window.scrollTo(0,0); }
+
+function calcLevel() {
+  const roles = Object.keys(state.selectedRoles);
+  const track = TRACKS[state.track];
+  let score = 0;
+  if (state.tenure === '未滿1個月') score = 1;
+  else if (state.tenure === '1-3個月') score = 2;
+  else if (state.tenure === '3-6個月') score = 3;
+  else if (state.tenure === '6-12個月') score = 4;
+  else score = 5;
+  const advancedRoles = track ? track.advanced.map(r=>r.name) : [];
+  const hasAdvanced = roles.some(r => advancedRoles.includes(r));
+  const roleCount = roles.filter(r => r !== '店內引導科' && r !== '線上引導科/社群').length;
+  let lv = 1;
+  if (score >= 2 && roleCount >= 1) lv = 2;
+  if (score >= 3 && roleCount >= 2) lv = 3;
+  if (score >= 4 && (roleCount >= 3 || hasAdvanced)) lv = 4;
+  if (score >= 5 && roleCount >= 4) lv = 5;
+  const vRatio = state.maxVerifyScore > 0 ? state.verifyScore / state.maxVerifyScore : 1;
+  if (vRatio < 0.4 && lv > 2) lv = Math.max(1, lv - 1);
+  state.currentLevel = lv;
+  return lv;
+}
+
+function calcTargetTrack() {
+  const scores = {};
+  state.interestAnswers.forEach((ansIdx, qi) => {
+    if (ansIdx === null || ansIdx === undefined) return;
+    const ans = INTEREST_Q[qi].opts[ansIdx];
+    Object.entries(ans.tracks).forEach(([t,v]) => { scores[t] = (scores[t]||0) + v; });
+  });
+  state.interestProfile = scores;
+  const trackScores = Object.entries(scores).filter(([k])=>!k.startsWith('_')).sort((a,b)=>b[1]-a[1]);
+  return trackScores[0]?.[0] || state.track;
+}
+
+function getVerifyQuestions() {
+  const roles = Object.keys(state.selectedRoles).filter(r=>r!=='店內引導科'&&r!=='線上引導科/社群');
+  const available = roles.filter(r => VERIFY_QB[r]);
+  const shuffled = available.sort(()=>Math.random()-0.5).slice(0,3);
+  const selected = shuffled.map(r => ({role:r,...VERIFY_QB[r]}));
+  if (selected.length < 2) {
+    selected.push({role:'通用',role_name:'工作判斷力',
+      q:'你在工作中發現了一個問題（例如有水果快到期），但主管不在，你會怎麼做？',
+      opts:['等主管回來再說','自己判斷情況，能處理的先處理，記錄下來，主管回來時報告','假裝沒看到','直接回家'],
+      ans:1, explain:'遇到問題主動處理並回報，是Level 2+應具備的基本工作態度。'
+    });
+  }
+  return selected;
+}
+
+function getLevelTitle(lv) {
+  const titles = {1:'新人',2:'正式新人',3:'資深職員',4:'專業職員',5:'儲備副主管',6:'部門主管',7:'資深部門主管',8:'儲備功能長',9:'功能長',10:'儲備營運長',11:'營運長',12:'儲備店長',13:'店長'};
+  return titles[lv] || '新人';
+}
+
+// ═══════════════════════════════════════════════════
+// CAREER MAP RENDERER — Column Grid
+// ═══════════════════════════════════════════════════
+const TRACK_MILESTONES = {
+  '門市陳列+加工':[
+    {lv:1,role:'陳列新人',desc:'見習 0–3個月'},
+    {lv:3,role:'陳列員',desc:'獨立陳列作業'},
+    {lv:5,role:'陳列專員',desc:'帶班·品控'},
+    {lv:7,role:'資深陳列師',desc:'流程把關+培訓'},
+    {lv:9,role:'陳列組長',desc:'團隊管理'},
+  ],
+  '行政/財務':[
+    {lv:1,role:'行政新人',desc:'見習 0–3個月'},
+    {lv:3,role:'行政助理',desc:'帳務採購作業'},
+    {lv:5,role:'財務專員',desc:'全面掌握帳務'},
+    {lv:7,role:'資深財務',desc:'制度維護+培訓'},
+    {lv:9,role:'行政主管',desc:'跨部門協調'},
+  ],
+  '收銀銷售':[
+    {lv:1,role:'收銀新人',desc:'見習 0–3個月'},
+    {lv:3,role:'銷售員',desc:'果盤·現場推薦'},
+    {lv:5,role:'銷售專員',desc:'帶班·業績追蹤'},
+    {lv:7,role:'資深銷售',desc:'客服主導+培訓'},
+    {lv:9,role:'收銷組長',desc:'班表+業績管控'},
+  ],
+  '網絡':[
+    {lv:1,role:'網絡新人',desc:'見習 0–3個月'},
+    {lv:3,role:'社群助理',desc:'設計·宣傳製作'},
+    {lv:5,role:'行銷專員',desc:'內容·會員系統'},
+    {lv:7,role:'資深數位',desc:'廣告投放+管理'},
+    {lv:9,role:'網絡組長',desc:'品牌策略主導'},
+  ],
+  '包裝':[
+    {lv:1,role:'包裝新人',desc:'見習 0–3個月'},
+    {lv:3,role:'包裝員',desc:'宅配包裝作業'},
+    {lv:5,role:'出貨專員',desc:'物流外送安排'},
+    {lv:7,role:'資深物流',desc:'供應鏈+培訓'},
+    {lv:9,role:'包裝組長',desc:'班表+品質管控'},
+  ],
+};
+const MGMT_NODES = [
+  {lv:10,role:'儲備營運長',cond:'7項條件'},
+  {lv:11,role:'營運長',cond:'8項條件'},
+  {lv:12,role:'儲備店長',cond:'9項條件'},
+  {lv:13,role:'店長',cond:'10項條件'},
+];
+
+function renderCareerMap(currentLv, targetLv, targetTrack) {
+  const trackOrder = ['門市陳列+加工','行政/財務','收銀銷售','網絡','包裝'];
+
+  const tData = TRACKS[targetTrack] || {};
+  const tc = tData.color || '#2E7D32';
+  // Compute glow color (semi-transparent)
+  const tglow = tc + '55';
+
+  const cols = trackOrder.map(track => {
+    const td = TRACKS[track] || {};
+    const milestones = TRACK_MILESTONES[track] || [];
+    const isActive = track === targetTrack;
+    const colColor = td.color || '#2E7D32';
+
+    // Find active milestone index (highest milestone.lv <= currentLv in active track)
+    const activeMiIdx = isActive
+      ? milestones.reduce((best, m, i) => m.lv <= currentLv ? i : best, -1)
+      : -1;
+
+    const nodes = milestones.map((m, i) => {
+      let cls = 'cmap-node';
+      let marker = '';
+      if (!isActive) {
+        cls += ' ';// inactive handled by col class
+      } else {
+        if (i < activeMiIdx) cls += ' past';
+        else if (i === activeMiIdx) {
+          cls += ' cur';
+          marker = `<div class="cmap-here">📍 你在這</div>`;
+        } else if (m.lv <= targetLv) {
+          cls += ' lit';
+          if (m.lv === targetLv || (i === activeMiIdx+1 && targetLv >= m.lv)) marker = `<div class="cmap-target">🎯 目標</div>`;
+        } else {
+          cls += ' dim';
+        }
+      }
+      return `
+        <div style="position:relative;margin-top:${marker?'24px':'4px'}">
+          ${marker}
+          <div class="${cls}" style="--tc:${colColor};--tbg:${td.bg||'#E8F5E9'};--tglow:${colColor}55"
+            onclick="openFullMap(${currentLv},${targetLv},'${targetTrack}',${m.lv})">
+            <div class="cn-lv">L${m.lv}</div>
+            <div class="cn-role">${m.role}</div>
+            <div class="cn-desc">${m.desc}</div>
+            <div class="cn-badge" style="background:${isActive?colColor:'#C0C0C0'}">${m.lv}</div>
+          </div>
+        </div>
+        ${i < milestones.length-1 ? `<div class="cmap-arrow">↑</div>` : ''}
+      `;
+    }).reverse().join(''); // render bottom-up so newest is at top visually... actually keep order top-down
+
+    // Re-render in correct order (L1 at bottom like the image, L9 at top)
+    // Actually from the image: top = highest level, bottom = lowest level
+    // Let's render reversed (highest first)
+    const nodesReversed = [...milestones].reverse().map((m, ri) => {
+      const i = milestones.length - 1 - ri;
+      let cls = 'cmap-node';
+      let marker = '';
+      if (isActive) {
+        if (i < activeMiIdx) cls += ' past';
+        else if (i === activeMiIdx) {
+          cls += ' cur';
+          marker = `<div class="cmap-here">📍 你在這</div>`;
+        } else if (m.lv <= targetLv) {
+          cls += ' lit';
+          if (i === activeMiIdx+1) marker = `<div class="cmap-target">🎯 目標</div>`;
+        } else cls += ' dim';
+      }
+      return `
+        <div style="position:relative;margin-top:${marker?'24px':'0'}">
+          ${marker}
+          <div class="${cls}" style="--tc:${colColor};--tbg:${td.bg||'#E8F5E9'};--tglow:${colColor}55"
+            onclick="openFullMap(${currentLv},${targetLv},'${targetTrack}',${m.lv})">
+            <div class="cn-lv">L${m.lv}</div>
+            <div class="cn-role">${m.role}</div>
+            <div class="cn-desc">${m.desc}</div>
+            <div class="cn-badge" style="background:${isActive?colColor:'#C0C0C0'}">${m.lv}</div>
+          </div>
+        </div>
+        ${ri < milestones.length-1 ? `<div class="cmap-arrow">↑</div>` : ''}
+      `;
+    }).join('');
+
+    const headerStyle = isActive
+      ? `background:${colColor};color:#fff`
+      : `background:#F0F0F0;color:#999`;
+
+    return `
+      <div class="cmap-col ${isActive?'active':'inactive'}">
+        <div class="cmap-col-header" style="${headerStyle}">
+          <div class="ch-icon">${td.icon||'📁'}</div>
+          <div class="ch-name">${track}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0;padding:6px 0">
+          ${nodesReversed}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Management row
+  const mgmtNodes = MGMT_NODES.map(m => {
+    let cls = 'cmap-mgmt-node';
+    let marker = '';
+    if (m.lv < currentLv) cls += ' past-m';
+    else if (m.lv === currentLv) { cls += ' cur-m'; marker = `<div class="cmap-here">📍 你在這</div>`; }
+    else if (m.lv <= targetLv) { cls += ' lit-m'; if(m.lv===targetLv) marker=`<div class="cmap-target">🎯 目標</div>`; }
+    return `
+      <div style="position:relative;flex:1;margin-top:${marker?'22px':'0'}">
+        ${marker}
+        <div class="${cls}" onclick="openFullMap(${currentLv},${targetLv},'${targetTrack}',${m.lv})">
+          <div class="mn-lv">L${m.lv}</div>
+          <div class="mn-role">${m.role}</div>
+          <div class="mn-cond">${m.cond}</div>
+        </div>
+      </div>
+    `;
+  }).join('<div style="display:flex;align-items:center;padding:0 2px;color:#F9A825;font-size:1rem">→</div>');
+
+  return `
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:1rem;font-weight:bold;color:#1B5E20">🗺️ 你的職涯地圖</div>
+      <button onclick="openFullMap(${currentLv},${targetLv},'${targetTrack}')"
+        style="font-size:.72rem;padding:3px 10px;border-radius:12px;border:1px solid #2E7D32;background:#E8F5E9;color:#2E7D32;cursor:pointer;font-weight:normal">
+        查看完整說明 →
+      </button>
+    </div>
+    <div class="cmap-wrap">
+      <div class="cmap-grid">${cols}</div>
+    </div>
+    <div class="cmap-mgmt" style="margin-top:16px">
+      <div class="cmap-mgmt-label">▲ 管理職升遷通道（各組長均可申請）</div>
+      ${mgmtNodes}
+    </div>
+    <div style="font-size:.72rem;color:#aaa;text-align:center;margin-top:8px">點任意職務卡片查看完整升等說明</div>
+  </div>`;
+}
+
+function openFullMap(currentLv, targetLv, targetTrack, scrollToLv) {
+  const phases = [
+    {label:'🌱 執行期（Level 1–5）', levels:[1,2,3,4,5], cls:'phase-exec', badgeColor:'#2E7D32'},
+    {label:'🎯 管理期（Level 6–10）', levels:[6,7,8,9,10], cls:'phase-mgmt', badgeColor:'#E65100'},
+    {label:'👑 領導期（Level 11–13）', levels:[11,12,13], cls:'phase-lead', badgeColor:'#880E4F'},
+  ];
+  const content = document.getElementById('fullMapContent');
+  content.innerHTML = phases.map(phase => `
+    <div class="phase-divider">${phase.label}</div>
+    ${phase.levels.map(lv => {
+      const d = LEVEL_DESC[lv];
+      const unlocks = (TRACK_UNLOCKS[targetTrack]||{})[lv] || [];
+      const isCurrent = lv === currentLv;
+      const isTarget = lv === targetLv;
+      return `
+      <div class="full-level-card ${phase.cls} ${isCurrent?'is-current':''} ${isTarget&&!isCurrent?'is-target':''}" id="flc-${lv}">
+        <div class="flc-header">
+          <div class="flc-badge" style="background:${phase.badgeColor}">${lv}</div>
+          <div>
+            <div class="flc-title">${d.title} ${isCurrent?'<span style="background:#2E7D32;color:#fff;font-size:.65rem;padding:1px 6px;border-radius:6px;margin-left:4px">📍你在這</span>':''} ${isTarget&&!isCurrent?'<span style="background:#F9A825;color:#fff;font-size:.65rem;padding:1px 6px;border-radius:6px;margin-left:4px">🎯目標</span>':''}</div>
+            <div class="flc-subtitle">${d.phase}</div>
+          </div>
+        </div>
+        <div class="flc-desc">${d.story}</div>
+        <div style="font-size:.78rem;color:#444;margin-bottom:6px;display:flex;flex-direction:column;gap:3px">
+          ${d.reqs.map(r=>`<div style="display:flex;gap:5px"><span style="color:#2E7D32">✓</span><span>${r}</span></div>`).join('')}
+        </div>
+        ${d.crossDept ? `<div style="background:#FFF8E1;border-left:3px solid #F9A825;padding:6px 10px;font-size:.78rem;color:#5D4037;border-radius:4px;margin-bottom:6px">${d.crossDept}</div>` : ''}
+        <div style="font-size:.76rem;color:#777;margin-bottom:6px"><strong>🏁 里程碑：</strong>${d.milestone}</div>
+        ${unlocks.length > 0 ? `
+        <div style="font-size:.72rem;color:#888;margin-bottom:4px">🔓 ${targetTrack} 職務解鎖：</div>
+        <div class="flc-roles">${unlocks.map(r=>`<span class="flc-role ${lv===currentLv?'new-role':''}">${r}</span>`).join('')}</div>
+        ` : ''}
+      </div>`;
+    }).join('')}
+  `).join('');
+  document.getElementById('mapPopup').classList.add('open');
+  if (scrollToLv) {
+    setTimeout(() => {
+      const el = document.getElementById(`flc-${scrollToLv}`);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 100);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// QUICK MODE
+// ═══════════════════════════════════════════════════
+function enterQuickMode() {
+  state.quickMode = true;
+  const app = document.getElementById('app');
+  const lvls = Array.from({length:13},(_,i)=>i+1);
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">⚡ 快速闖關模式</div>
+    <div class="card-sub">2個步驟，馬上看到你的職涯路徑和學習計畫。</div>
+
+    <div class="section-label">第1步：你現在是 Level 幾？（主管確認過的）</div>
+    <div class="quick-level-grid">
+      ${lvls.map(lv=>`
+        <div class="quick-lv ${state.currentLevel===lv?'selected':''}" onclick="state.currentLevel=${lv};document.querySelectorAll('.quick-lv').forEach(e=>e.classList.remove('selected'));this.classList.add('selected')">
+          <div class="ql-num">${lv}</div>
+          <div class="ql-name">${getLevelTitle(lv)}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-label" style="margin-top:18px">第2步：你想往哪個方向發展？</div>
+    <div class="track-grid">
+      ${Object.entries(TRACKS).map(([k,v])=>`
+        <div class="track-card ${state.targetTrack===k?'selected':''}"
+          style="border-color:${state.targetTrack===k?v.color:'#E0E0E0'};background:${state.targetTrack===k?v.bg:'#fff'}"
+          onclick="state.targetTrack='${k}';state.track='${k}';document.querySelectorAll('.track-card').forEach(e=>{e.style.borderColor='#E0E0E0';e.style.background='#fff';e.classList.remove('selected')});this.style.borderColor='${v.color}';this.style.background='${v.bg}';this.classList.add('selected')">
+          <h4 style="color:${v.color}">${v.icon} ${k}</h4>
+          <p style="font-size:.74rem">${v.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-label" style="margin-top:18px">目標達成時程</div>
+    <div class="scale-row">
+      ${['1個月','3個月','6個月','1年'].map(t=>`<button class="scale-btn ${state.timeline===t?'selected':''}" onclick="state.timeline='${t}';this.parentElement.querySelectorAll('.scale-btn').forEach(e=>e.classList.remove('selected'));this.classList.add('selected')">${t}</button>`).join('')}
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="state.quickMode=false;render()">← 返回完整測驗</button>
+      <button class="btn btn-primary" style="background:#7B1FA2;border-color:#4527A0" onclick="quickGoResult()">查看我的路徑 →</button>
+    </div>
+  </div>`;
+}
+
+function quickGoResult() {
+  if (!state.targetTrack || !state.timeline) {
+    alert('請選擇方向和時程');
+    return;
+  }
+  state.track = state.targetTrack;
+  state.careerPath = 'growth';
+  state.challengeLevel = 2;
+  state.tenure = '6-12個月';
+  state.verifyScore = 0;
+  state.maxVerifyScore = 0;
+  state.stage = 5;
+  updateProgress();
+  render();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════
+// LEARNING PACK BUILDER
+// ═══════════════════════════════════════════════════
+function buildLearningPack(courses) {
+  const tagColors = {通識:'#FFE0B2',必修:'#C8E6C9',選修:'#FFE0B2'};
+  const tagText = {通識:'#BF360C',必修:'#1B5E20',選修:'#BF360C'};
+  return `
+  <div style="margin-top:4px">
+    <div style="font-size:1rem;font-weight:bold;color:#1B5E20;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+      📦 帶回家的學習包
+      <span style="font-size:.75rem;font-weight:normal;color:#777">— 點開每門課，看自學方式和考核標準</span>
+    </div>
+    ${courses.map(c => {
+      const pack = LEARN_PACK[c.code];
+      if (!pack) return '';
+      return `
+      <div class="lpack-section">
+        <div class="lpack-header" onclick="this.nextElementSibling.classList.toggle('open')">
+          <div style="display:flex;align-items:center;flex:1;min-width:0">
+            <span class="lh-code">${c.code}</span>
+            <span class="lh-name">${c.name}</span>
+            <span class="lh-tag" style="background:${tagColors[c.type]||'#EEE'};color:${tagText[c.type]||'#555'}">${c.type}</span>
+          </div>
+          <span style="font-size:.75rem;color:#999;margin-left:8px;flex-shrink:0">展開 ▾</span>
+        </div>
+        <div class="lpack-body">
+          <div class="lpack-row"><div class="lpack-icon">🏠</div><div><span class="lpack-label">在家怎麼練：</span><span class="lpack-content">${pack.practice}</span></div></div>
+          <div class="lpack-row"><div class="lpack-icon">📝</div><div><span class="lpack-label">考核方式：</span><span class="lpack-content">${pack.assess}</span></div></div>
+          <div class="lpack-row"><div class="lpack-icon">📚</div><div><span class="lpack-label">自學資源：</span><span class="lpack-content">${pack.home}</span></div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER STAGES
+// ═══════════════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  const renders = [renderS1, renderS2, renderS3, renderS4, renderS5, renderS6];
+  app.innerHTML = '';
+  renders[state.stage]();
+}
+
+function renderS1() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">👤 第1階段：基本資料</div>
+    <div class="card-sub">了解你目前的工作狀況，所有資料僅用於分析，不會影響你的薪資或評核。</div>
+    <div class="notice">⚠️ 請如實填寫。後續會有情境題來交叉驗證你的回答，請不要猜測「正確答案」，如實作答才能得到準確的學習規劃。</div>
+
+    <div class="quick-entry" onclick="enterQuickMode()">
+      <h3>⚡ 快速闖關模式</h3>
+      <p>已經知道自己的Level和方向？跳過完整測驗，直接選Level + 選方向，立刻查看你的職涯路徑和學習計畫。</p>
+    </div>
+    <div class="section-label">你在翡翠綠工作多久了？</div>
+    <div class="options" id="tenureOpts">
+      ${['未滿1個月','1-3個月','3-6個月','6-12個月','1年以上'].map(t=>`
+        <button class="opt ${state.tenure===t?'selected':''}" onclick="state.tenure='${t}';renderS1()">${t}</button>
+      `).join('')}
+    </div>
+    <div class="section-label" style="margin-top:20px">你目前主要在哪個工作崗位？</div>
+    <div class="track-grid">
+      ${Object.entries(TRACKS).map(([k,v])=>`
+        <div class="track-card ${state.track===k?'selected':''}"
+          style="border-color:${state.track===k?v.color:'#E0E0E0'};background:${state.track===k?v.bg:'#fff'}"
+          onclick="state.track='${k}';renderS1()">
+          <h4 style="color:${v.color}">${v.icon} ${k}</h4>
+          <p>${v.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+    <div class="nav">
+      <div></div>
+      <button class="btn btn-primary" onclick="next()" ${!state.tenure||!state.track?'disabled':''}>下一步 →</button>
+    </div>
+  </div>`;
+}
+
+function renderS2() {
+  const app = document.getElementById('app');
+  const track = TRACKS[state.track];
+  const allRoles = [
+    {section:'全公司通用（每位員工都必須了解）', roles: track.general.map(n=>({name:n,desc:'全員基礎職務'})), level:'general'},
+    {section:'基本職務', roles: track.basic, level:'basic'},
+    {section:'進階職務', roles: track.advanced, level:'advanced'},
+  ];
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">${track.icon} 第2階段：職務確認</div>
+    <div class="card-sub">請勾選你<strong>目前實際執行</strong>的職務（不是「未來想做」，是「現在真的有在做」）。每個勾選會對應後面的情境驗證題。</div>
+    <div class="notice">🔍 後續有情境驗證題，會問你關於這些職務的具體做法。只勾選你真正熟悉的。</div>
+    ${allRoles.map(group=>`
+      <div class="section-label">${group.section}</div>
+      <div class="check-group">
+        ${group.roles.map(role=>{
+          const checked = role.name in state.selectedRoles;
+          return `
+          <div class="check-item ${checked?'checked':''}" onclick="toggleRole('${role.name}',this)">
+            <input type="checkbox" ${checked?'checked':''} onclick="event.stopPropagation();toggleRole('${role.name}',this.parentElement)">
+            <div>
+              <div class="role-name">${role.name}</div>
+              <div class="role-sub">${role.desc}</div>
+              ${checked?`<div class="duration-row">做了多久：
+                <select onchange="state.selectedRoles['${role.name}']=this.value" onclick="event.stopPropagation()">
+                  ${['2週內','約1個月','1-3個月','3個月以上'].map(d=>`<option value="${d}" ${state.selectedRoles[role.name]===d?'selected':''}>${d}</option>`).join('')}
+                </select>
+              </div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `).join('')}
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev()">← 上一步</button>
+      <button class="btn btn-primary" onclick="confirmRolesAndNext()" ${Object.keys(state.selectedRoles).length===0?'disabled':''}>下一步 →</button>
+    </div>
+  </div>`;
+}
+
+function toggleRole(name, el) {
+  if (name in state.selectedRoles) delete state.selectedRoles[name];
+  else state.selectedRoles[name] = '約1個月';
+  renderS2();
+}
+function confirmRolesAndNext() {
+  state.verifyQuestions = getVerifyQuestions();
+  state.verifyAnswers = {};
+  next();
+}
+
+function renderS3() {
+  const app = document.getElementById('app');
+  const qs = state.verifyQuestions;
+  const allAnswered = qs.every((_,i) => state.verifyAnswers[i] !== undefined);
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">🔍 第3階段：情境驗證</div>
+    <div class="card-sub">根據你剛才勾選的職務，有幾道情境題。<strong>沒有所謂「加分答案」</strong>，這些題目只有做過才知道正確做法。請根據你的實際工作經驗作答。</div>
+    <div class="notice">⚠️ 本階段答題結果用於確認你的實際Level，不影響後續的課程規劃方向，但會影響起始Level的判定。</div>
+    ${qs.map((q,qi)=>`
+      <div style="margin-bottom:24px">
+        <div style="font-size:.8rem;color:#2E7D32;font-weight:bold;margin-bottom:6px">📌 題 ${qi+1}｜${q.role_name||q.role}</div>
+        <div style="font-size:.95rem;font-weight:bold;margin-bottom:12px;line-height:1.6">${q.q}</div>
+        <div class="options">
+          ${q.opts.map((o,oi)=>`
+            <button class="opt ${state.verifyAnswers[qi]===oi?'selected':''}"
+              onclick="state.verifyAnswers[${qi}]=${oi};renderS3()">${o}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev()">← 上一步</button>
+      <button class="btn btn-primary" onclick="calcVerifyAndNext()" ${!allAnswered?'disabled':''}>下一步 →</button>
+    </div>
+  </div>`;
+}
+
+function calcVerifyAndNext() {
+  let score = 0, max = 0;
+  state.verifyQuestions.forEach((q,qi) => {
+    max += 3;
+    if (state.verifyAnswers[qi] === q.ans) score += 3;
+  });
+  state.verifyScore = score;
+  state.maxVerifyScore = max;
+  next();
+}
+
+function renderS4() {
+  const app = document.getElementById('app');
+  const allAnswered = INTEREST_Q.every((_,i) => state.interestAnswers[i] !== undefined && state.interestAnswers[i] !== null);
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">🎯 第4階段：興趣探索</div>
+    <div class="card-sub">接下來的問題<strong>沒有對錯</strong>，也沒有「比較好的答案」——這只是了解你比較喜歡什麼樣的工作場景。請選最符合你直覺感受的選項。</div>
+    ${INTEREST_Q.map((q,qi)=>`
+      <div style="margin-bottom:22px">
+        <div style="font-size:.8rem;color:#AD1457;font-weight:bold;margin-bottom:6px">題 ${qi+1} / ${INTEREST_Q.length}</div>
+        <div style="font-size:.95rem;font-weight:bold;margin-bottom:12px;line-height:1.6">${q.q}</div>
+        <div class="options">
+          ${q.opts.map((o,oi)=>`
+            <button class="opt ${state.interestAnswers[qi]===oi?'selected':''}"
+              onclick="state.interestAnswers[${qi}]=${oi};renderS4()">${o.t}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev()">← 上一步</button>
+      <button class="btn btn-primary" onclick="calcInterestAndNext()" ${!allAnswered?'disabled':''}>下一步 →</button>
+    </div>
+  </div>`;
+}
+
+function calcInterestAndNext() {
+  state.targetTrack = calcTargetTrack();
+  const meta = state.interestProfile;
+  if ((meta._mgmt||0) >= 3) state.careerPath = 'management';
+  else if ((meta._expert||0) >= 3) state.careerPath = 'expert';
+  else if ((meta._growth||0) >= 2) state.careerPath = 'growth';
+  else state.careerPath = 'stable';
+  next();
+}
+
+function renderS5() {
+  const app = document.getElementById('app');
+  const top3 = Object.entries(state.interestProfile).filter(([k])=>!k.startsWith('_')).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const timelines = ['1個月','3個月','6個月','1年'];
+  const challenges = ['輕鬆穩定','正常成長','積極挑戰','全力衝刺'];
+  const canNext = state.targetTrack && state.timeline && state.challengeLevel;
+  app.innerHTML = `
+  <div class="card">
+    <div class="card-title">📌 第5階段：目標設定</div>
+    <div class="card-sub">根據你的興趣分析，設定你的職涯目標和時程。這會決定你的必修、選修課程配置。</div>
+    <div class="notice">💡 根據你的興趣回答，AI分析你最適合的方向：
+      ${top3.map(([t,s])=>`<strong>${t}</strong>（${s}分）`).join(' / ')}
+    </div>
+    <div class="section-label">你最想深耕哪個方向？（可更改AI建議）</div>
+    <div class="track-grid">
+      ${Object.entries(TRACKS).map(([k,v])=>`
+        <div class="track-card ${state.targetTrack===k?'selected':''}"
+          style="border-color:${state.targetTrack===k?v.color:'#E0E0E0'};background:${state.targetTrack===k?v.bg:'#fff'}"
+          onclick="state.targetTrack='${k}';renderS5()">
+          <h4 style="color:${v.color}">${v.icon} ${k}</h4>
+          <p style="font-size:.74rem">${v.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+    <div class="section-label" style="margin-top:18px">你希望多久達到下一個Level？</div>
+    <div class="scale-row">
+      ${timelines.map(t=>`<button class="scale-btn ${state.timeline===t?'selected':''}" onclick="state.timeline='${t}';renderS5()">${t}</button>`).join('')}
+    </div>
+    <div class="section-label" style="margin-top:18px">你願意接受的挑戰強度？</div>
+    <div class="scale-row">
+      ${challenges.map((c,i)=>`<button class="scale-btn ${state.challengeLevel===i+1?'selected':''}" onclick="state.challengeLevel=${i+1};renderS5()">${c}</button>`).join('')}
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev()">← 上一步</button>
+      <button class="btn btn-primary" onclick="next()" ${!canNext?'disabled':''}>產生評估報告 →</button>
+    </div>
+  </div>`;
+}
+
+function buildActionItems(lv, nextLv, track, verifyOK, mandatory, electives) {
+  const desc = LEVEL_DESC[nextLv] || {};
+  const items = [];
+
+  // 1. 情境驗證未過
+  if (!verifyOK) {
+    items.push({
+      icon: '🎯',
+      title: '先通過情境驗證',
+      sub: '你的實務判斷分數不足 60%',
+      action: '重做一次驗證題，或請主管一起確認你的 Level',
+      color: '#FFEBEE', border: '#EF5350'
+    });
+  }
+
+  // 2. 必修課程（取最優先 1-2 門）
+  const topCourses = mandatory.filter(c=>c.type==='必修').slice(0, verifyOK ? 2 : 1);
+  topCourses.forEach(c => {
+    items.push({
+      icon: '📗',
+      title: c.name,
+      sub: `課程代碼 ${c.code}`,
+      action: `考核標準：${c.kpi}`,
+      color: '#E8F5E9', border: '#43A047'
+    });
+  });
+
+  // 3. 跨部門要求（Level 4+）
+  if (desc.crossDept) {
+    items.push({
+      icon: '🤝',
+      title: '跨部門支援能力',
+      sub: `Level ${nextLv} 必要條件`,
+      action: desc.crossDept.replace(/⭐ 升級關鍵：/,''),
+      color: '#FFF8E1', border: '#F9A825'
+    });
+  }
+
+  // 4. 如果不足3項，補一門選修
+  if (items.length < 3 && electives.length > 0) {
+    const e = electives[0];
+    items.push({
+      icon: '📘',
+      title: e.name,
+      sub: `選修課程 ${e.code}`,
+      action: `考核：${e.kpi}`,
+      color: '#FFF3E0', border: '#F57C00'
+    });
+  }
+
+  return items.slice(0, 3);
+}
+
+function renderS6() {
+  const app = document.getElementById('app');
+  const lv = state.quickMode ? state.currentLevel : calcLevel();
+  const vRatio = state.maxVerifyScore > 0 ? state.verifyScore / state.maxVerifyScore : 1;
+  const verifyOK = vRatio >= 0.6 || state.maxVerifyScore === 0;
+  const track = state.targetTrack || state.track;
+  const trackData = TRACKS[track];
+  const nextLv = Math.min(lv+1, 13);
+  const nextDesc = LEVEL_DESC[nextLv] || {};
+
+  // Build curriculum
+  const trackCurr = CURRICULUM.tracks[track] || {};
+  const getCourses = (lvKey) => trackCurr[lvKey] || [];
+  let mandatory = [...CURRICULUM.general];
+  if (lv <= 2) mandatory = [...mandatory, ...getCourses('lv12')];
+  if (lv <= 3) mandatory = [...mandatory, ...getCourses('lv23')];
+  if (lv <= 4) mandatory = [...mandatory, ...getCourses('lv34')];
+  if (lv <= 5) mandatory = [...mandatory, ...getCourses('lv45')];
+  mandatory = mandatory.filter((c,i,a) => a.findIndex(x=>x.code===c.code)===i);
+
+  let electives = [...CURRICULUM.elective];
+  if (state.careerPath === 'management') {
+    electives = electives.filter(c=>c.code!=='X03'&&c.code!=='X04');
+    electives.unshift(
+      {code:'X03',name:'領導力基礎',kpi:'帶新人1人，新人Level提升',type:'選修'},
+      {code:'X04',name:'SOP制定方法',kpi:'完成1份SOP，主管審核通過',type:'選修'}
+    );
+  }
+
+  const actionItems = buildActionItems(lv, nextLv, track, verifyOK, mandatory, electives);
+  const allCourses = [...mandatory.filter(c=>c.type==='必修'), ...electives.slice(0,3)];
+
+  app.innerHTML = `
+  <div id="report-root">
+  <div class="card" style="text-align:center;padding:32px 24px 24px">
+    <div style="font-size:.8rem;color:#888;letter-spacing:1px;margin-bottom:6px">你目前的等級</div>
+    <div style="font-size:5rem;font-weight:900;color:#1B5E20;line-height:1">Level ${lv}</div>
+    <div style="font-size:1.2rem;font-weight:bold;color:#2E7D32;margin-bottom:12px">${getLevelTitle(lv)}</div>
+    <div style="display:inline-flex;align-items:center;gap:8px;background:${trackData.color}22;border-radius:20px;padding:6px 16px;font-size:.9rem;font-weight:bold;color:${trackData.color}">
+      ${trackData.icon} ${track}
+    </div>
+    ${verifyOK
+      ? `<div style="margin-top:10px;font-size:.8rem;color:#43A047">✅ 情境驗證通過</div>`
+      : `<div style="margin-top:10px;font-size:.8rem;color:#E53935">⚠️ 情境驗證分數偏低 — 建議與主管確認</div>`}
+  </div>
+
+  <!-- CAREER MAP -->
+  <div class="card" style="padding:20px">
+    ${renderCareerMap(lv, nextLv, track)}
+  </div>
+
+  <!-- ACTION ITEMS -->
+  <div class="card">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:.85rem;color:#888">升到</div>
+      <div style="font-size:2rem;font-weight:900;color:#E65100">Level ${nextLv} · ${getLevelTitle(nextLv)}</div>
+      <div style="font-size:1rem;font-weight:bold;color:#333;margin-top:4px">你只需要補強 <span style="color:#E65100;font-size:1.4rem">${actionItems.length}</span> 件事</div>
+      <div style="font-size:.8rem;color:#888;margin-top:4px">目標：${state.timeline || '—'} 內達成</div>
+    </div>
+    ${actionItems.map((item,i)=>`
+      <div style="display:flex;gap:14px;align-items:flex-start;background:${item.color};border-left:4px solid ${item.border};border-radius:10px;padding:16px;margin-bottom:12px">
+        <div style="font-size:2rem;line-height:1;flex-shrink:0">${item.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:.7rem;color:#999;font-weight:bold;letter-spacing:1px">第 ${i+1} 件事</div>
+          <div style="font-size:1rem;font-weight:bold;color:#222;margin:2px 0">${item.title}</div>
+          <div style="font-size:.8rem;color:#666">${item.sub}</div>
+          <div style="font-size:.85rem;color:#333;margin-top:6px;padding:8px;background:rgba(255,255,255,.6);border-radius:6px">👉 ${item.action}</div>
+        </div>
+      </div>
+    `).join('')}
+    ${nextDesc.milestone ? `<div style="background:#F3E5F5;border-radius:8px;padding:12px;text-align:center;font-size:.85rem;color:#6A1B9A">🏁 升等里程碑：${nextDesc.milestone}</div>` : ''}
+  </div>
+
+  <!-- LEARNING PACK (collapsed) -->
+  ${buildLearningPack(allCourses)}
+
+  <div style="display:flex;justify-content:center;gap:12px;padding:0 0 20px;flex-wrap:wrap">
+    <button class="btn btn-secondary" onclick="resetAll()">重新評估</button>
+    <button class="btn btn-primary" id="dl-btn" onclick="downloadPDF()" style="background:#E65100">⬇ 下載 PDF 報告</button>
+  </div>
+  </div>`;
+}
+
+function downloadPDF() {
+  const lv = state.currentLevel;
+  const track = state.targetTrack || state.track;
+
+  const css = Array.from(document.querySelectorAll('style')).map(s=>s.innerHTML).join('\n');
+
+  const root = document.getElementById('report-root');
+  const clone = root.cloneNode(true);
+  clone.querySelectorAll('details').forEach(d=>d.setAttribute('open',''));
+  clone.querySelectorAll('button').forEach(b=>b.remove());
+
+  const html = `<!DOCTYPE html><html lang="zh-TW"><head>
+<meta charset="UTF-8">
+<title>翡翠綠_職涯評估報告_Level${lv}_${track}</title>
+<style>
+${css}
+body{background:#fff;margin:0;padding:0}
+.container{max-width:780px;margin:0 auto;padding:10px 16px}
+.card{box-shadow:none;border:1px solid #e0e0e0;page-break-inside:avoid}
+.progress-bar,.stage-indicator{display:none}
+button{display:none!important}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .card{border:1px solid #e0e0e0;break-inside:avoid}
+}
+</style>
+</head><body>
+<div style="background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;padding:14px 24px;text-align:center">
+  <div style="font-size:1rem;font-weight:bold">🍃 翡翠綠鮮果店 職涯評估報告</div>
+  <div style="font-size:.72rem;opacity:.8">產出時間：${new Date().toLocaleDateString('zh-TW')} ｜ AI人才評估系統 v3 ｜ PROCUS 顧問團隊</div>
+</div>
+<div class="container">${clone.innerHTML}</div>
+<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script>
+</body></html>`;
+
+  const win = window.open('','_blank');
+  if(!win){alert('請先允許彈出視窗（瀏覽器網址列右側），再按一次下載。');return;}
+  win.document.write(html);
+  win.document.close();
+}
+
+function resetAll() {
+  state = {stage:0,tenure:null,track:null,selectedRoles:{},verifyAnswers:{},verifyQuestions:[],verifyScore:0,maxVerifyScore:0,interestAnswers:[],interestProfile:{},targetTrack:null,timeline:null,challengeLevel:null,careerPath:null,currentLevel:1};
+  updateProgress();
+  render();
+  window.scrollTo(0,0);
+}
+
+// Init
+updateProgress();
+render();
+</script>
+</body>
+</html>
